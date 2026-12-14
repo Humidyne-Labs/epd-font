@@ -1,14 +1,10 @@
-# `masters/` — Self-Contained Golden UFO 3 Glyph & Icon Master Tree
+# `masters/` — Preserved Donor UFO 3 Assets & SPDX Licenses
 
-This directory holds all normalized, plain-text, Git-diffable **UFO 3** masters and upstream **SPDX licenses** required to compile every `epd-font` v3.0.0 strike directly from UFO sources without reading `.ttf`, `.otf`, or `.bdf` files during compilation.
+In `epd-font` v4.0.0 (`SPEC-EPD-TILE-001` v2.0), `masters/` serves as the preserved high-resolution donor silhouette corpus for `runner/reference.py` (`DonorRasterizer`) and complete upstream SPDX license archive:
 
-## Directory Layout
-
-| Directory | Contents | Source Donor & License |
-| :--- | :--- | :--- |
-| `sans/` | 22 orthogonal UFO 3 masters (`11` Upright + `11` Italic, `UPM=1000`, cubic Bézier) spanning `wght`, `wdth`, `opsz`, `XTRA`, `YOPQ`, `XOPQ` | **Roboto Flex** `v3.200` (`SIL OFL-1.1`) |
-| `mono/` | 6 orthogonal UFO 3 masters (`3` Upright + `3` Italic, `UPM=1000`, cubic Bézier, `width=600`) | **Recursive Mono-Linear** `v1.085` (`SIL OFL-1.1`) |
-| `symbols/` | 8 harmonized UFO 3 symbol masters (Greek, Superscripts/Subscripts, Units, Arrows, Math `U+2200–U+22FF`, Technical) | **DejaVu** `v2.37` (`Bitstream Vera`) + **STIX Two** `v2.13b171` (`SIL OFL-1.1`) |
-| `terminus/` | 20 UFO 3 pixel-contour bitmap masters (`ter-u{12..32}{n,b,v}.ufo`, `64` units/px) | **Terminus Font** `v4.49.1` (`SIL OFL-1.1`) |
-| `icons/` | 8 canonical 1000-UPM cubic UFO 3 PUA icon masters (`icon_{fa7,lucide,phosphor,tabler}_*.ufo`) | `CC-BY-4.0`, `OFL-1.1`, `ISC`, `MIT` |
-| `licenses/` | Complete verbatim upstream license files for all bundled donors | See individual files in `licenses/` |
+- `sans/` — Proportional & condensed Roboto Flex UFO 3 masters (`OFL-RobotoFlex.txt`).
+- `mono/` — Monospace Recursive UFO 3 masters (`OFL-Recursive.txt`).
+- `symbols/` — DejaVu / STIX Two scientific & math symbol UFO 3 masters (`LICENSE-DejaVu.txt`, `OFL-STIXTwo.txt`).
+- `terminus/` — Terminus bitmap-contour UFO 3 masters (`OFL-Terminus.txt`).
+- `icons/` — 8 PUA icon UFO 3 masters across Font Awesome 7, Lucide, Phosphor, and Tabler (`LICENSE-*.txt`).
+- `licenses/` — Complete upstream SPDX license texts packaged into `dist/`.

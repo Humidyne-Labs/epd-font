@@ -1,7 +1,7 @@
 @echo off
 setlocal
 REM ============================================================================
-REM 02_run_audits.bat - Run GATE-01..06 audits and render proof sheets
+REM 02_run_audits.bat - Run Topology & Anti-Confusable audits and 4x proofs
 REM ============================================================================
 set "SCRIPT_DIR=%~dp0"
 call "%SCRIPT_DIR%epd_font.bat" proofs %*

@@ -24,9 +24,9 @@ from typing import Dict, List, Optional, Sequence, Tuple
 try:
     from tools.agent.tools.epd_bdf_pbm_inspector import inspect_bdf, inspect_pbm  # noqa: F401
 except ImportError:
-    from epd_bdf_pbm_inspector import inspect_bdf, inspect_pbm  # noqa: F401
+    from epd_bdf_pbm_inspector import inspect_bdf, inspect_pbm  # type: ignore[no-redef]  # noqa: F401
 
-TOOL_VERSION = "3.0.0"
+TOOL_VERSION = "4.0.0"
 
 # Built-in FontAwesome PUA mappings for LVGL built-in LV_SYMBOL_* macros
 LVGL_SYMBOL_MAP: Dict[str, str] = {
@@ -368,6 +368,56 @@ def load_strike(
     raise KeyError(f"Strike '{strike_name}' not found in Vault or CSV manifests. Sample available: {avail}")
 
 
+def _load_icon_catalog_by_name(artifacts: dict, workspace_dir: Optional[str | Path] = None) -> Dict[str, Dict[str, str]]:
+    """Load icon semantic-name catalog from unified_icon_names.json or docs/ICON_MANIFEST.md."""
+    uni_path: Optional[Path] = artifacts.get("unified_icon_names")
+    if uni_path and uni_path.is_file():
+        data = json.loads(uni_path.read_text(encoding="utf-8"))
+        by_name = data.get("by_name", {})
+        if any(bool(v) for v in by_name.values()):
+            return by_name
+
+    # Parse docs/ICON_MANIFEST.md when unified_icon_names.json is absent or unpopulated
+    for root in _dedup_paths([resolve_workspace_root(workspace_dir), epd_font_repo_root()]):
+        manifest_path = root / "docs" / "ICON_MANIFEST.md"
+        if not manifest_path.is_file():
+            continue
+        by_name_out: Dict[str, Dict[str, str]] = {
+            "icon_fa7": {},
+            "icon_lucide": {},
+            "icon_phosphor": {},
+            "icon_tabler": {},
+            "icon_tabler_filled": {},
+        }
+        cur_vendor = ""
+        for line in manifest_path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("## "):
+                if "Font Awesome 7" in line:
+                    cur_vendor = "icon_fa7"
+                elif "Lucide" in line:
+                    cur_vendor = "icon_lucide"
+                elif "Phosphor" in line:
+                    cur_vendor = "icon_phosphor"
+                elif "Tabler Outline" in line:
+                    cur_vendor = "icon_tabler"
+                elif "Tabler Filled" in line:
+                    cur_vendor = "icon_tabler_filled"
+                else:
+                    cur_vendor = ""
+                continue
+            if not cur_vendor or not line.startswith("| `U+"):
+                continue
+            if cur_vendor == "icon_fa7":
+                m = re.match(r"^\| `U\+([0-9A-F]{4,6})` \| (?:S|R|S, R) \| `([^`]+)` \|", line)
+            else:
+                m = re.match(r"^\| `U\+([0-9A-F]{4,6})` \| `([^`]+)` \|", line)
+            if m:
+                by_name_out[cur_vendor][m.group(2)] = f"0x{int(m.group(1), 16):04X}"
+        if any(bool(v) for v in by_name_out.values()):
+            return by_name_out
+    return {}
+
+
 def resolve_query_to_codepoint(
     query: str,
     artifacts: dict,
@@ -385,10 +435,8 @@ def resolve_query_to_codepoint(
     if q.isdigit():
         return int(q)
 
-    uni_path: Optional[Path] = artifacts.get("unified_icon_names")
-    if uni_path and uni_path.is_file():
-        data = json.loads(uni_path.read_text(encoding="utf-8"))
-        by_name = data.get("by_name", {})
+    by_name = _load_icon_catalog_by_name(artifacts)
+    if by_name:
         if family == "icon_tabler" and "filled" in str(style).lower():
             vendors = ["icon_tabler_filled", "icon_tabler"]
         elif family in by_name:
@@ -898,12 +946,9 @@ def search_icons(
 ) -> dict:
     """Search `unified_icon_names.json` across FA7, Lucide, Phosphor, Tabler, and Tabler-Filled."""
     artifacts = discover_artifacts(workspace_dir)
-    uni_path: Optional[Path] = artifacts.get("unified_icon_names")
-    if uni_path is None or not uni_path.is_file():
-        raise FileNotFoundError("unified_icon_names.json not found in workspace or epd-font build/metadata.")
-
-    uni = json.loads(uni_path.read_text(encoding="utf-8"))
-    by_name = uni.get("by_name", {})
+    by_name = _load_icon_catalog_by_name(artifacts, workspace_dir=workspace_dir)
+    if not by_name:
+        raise FileNotFoundError("Neither unified_icon_names.json nor docs/ICON_MANIFEST.md was found.")
     q_low = query.lower().strip()
 
     vendors = (
@@ -933,10 +978,11 @@ def search_icons(
                 if v_cnt >= limit:
                     break
 
+    uni_path = artifacts.get("unified_icon_names")
     return {
         "query": query,
         "vendor": vendor,
-        "metadata_path": str(uni_path),
+        "metadata_path": str(uni_path) if uni_path else "docs/ICON_MANIFEST.md",
         "total_matches": len(matches),
         "matches": matches,
     }

@@ -257,7 +257,12 @@ def build_cmaps_partitions(glyphs: Sequence[GlyphRecord]) -> List[dict]:
     n = len(valid)
     while idx < n:
         run_end = idx
-        while run_end + 1 < n and valid[run_end + 1].codepoint == valid[run_end].codepoint + 1:
+        while (
+            run_end + 1 < n
+            and valid[run_end + 1].codepoint == valid[run_end].codepoint + 1
+            and valid[run_end + 1].glyph_id == valid[run_end].glyph_id + 1
+            and (valid[run_end + 1].codepoint - valid[idx].codepoint) <= 0xFFFF
+        ):
             run_end += 1
         run_len = run_end - idx + 1
         if run_len >= 4:
@@ -267,6 +272,7 @@ def build_cmaps_partitions(glyphs: Sequence[GlyphRecord]) -> List[dict]:
                 "range_length": run_len,
                 "glyph_id_start": valid[idx].glyph_id,
                 "entries": valid[idx : run_end + 1],
+                "gid_offsets": [],
             })
             idx = run_end + 1
         else:
@@ -274,7 +280,12 @@ def build_cmaps_partitions(glyphs: Sequence[GlyphRecord]) -> List[dict]:
             idx += 1
             while idx < n:
                 r_end = idx
-                while r_end + 1 < n and valid[r_end + 1].codepoint == valid[r_end].codepoint + 1:
+                while (
+                    r_end + 1 < n
+                    and valid[r_end + 1].codepoint == valid[r_end].codepoint + 1
+                    and valid[r_end + 1].glyph_id == valid[r_end].glyph_id + 1
+                    and (valid[r_end + 1].codepoint - valid[idx].codepoint) <= 0xFFFF
+                ):
                     r_end += 1
                 if (r_end - idx + 1) >= 4:
                     break
@@ -282,12 +293,15 @@ def build_cmaps_partitions(glyphs: Sequence[GlyphRecord]) -> List[dict]:
                     break
                 sparse_entries.append(valid[idx])
                 idx += 1
+            min_gid = min(e.glyph_id for e in sparse_entries)
+            is_consec = all(e.glyph_id == min_gid + k for k, e in enumerate(sparse_entries))
             subtables.append({
-                "type": "SPARSE_TINY",
+                "type": "SPARSE_TINY" if is_consec else "SPARSE_FULL",
                 "range_start": sparse_entries[0].codepoint,
                 "range_length": sparse_entries[-1].codepoint - sparse_entries[0].codepoint + 1,
-                "glyph_id_start": sparse_entries[0].glyph_id,
+                "glyph_id_start": min_gid,
                 "entries": sparse_entries,
+                "gid_offsets": [] if is_consec else [e.glyph_id - min_gid for e in sparse_entries],
             })
     return subtables
 
@@ -421,12 +435,19 @@ def emit_lvgl_c_file(
             offsets = ", ".join(str(e.codepoint - st["range_start"]) for e in st["entries"])
             cmap_arrays.append(f"static const uint16_t unicode_list_{i}[] = {{\n    {offsets}\n}};")
             cmap_rom_bytes += len(st["entries"]) * 2
+            gid_ofs_expr = "NULL"
+            if st["type"] == "SPARSE_FULL":
+                g_offs = ", ".join(str(o) for o in st["gid_offsets"])
+                cmap_arrays.append(f"static const uint16_t glyph_id_ofs_list_{i}[] = {{\n    {g_offs}\n}};")
+                cmap_rom_bytes += len(st["gid_offsets"]) * 2
+                gid_ofs_expr = f"glyph_id_ofs_list_{i}"
+            cmap_type = "LV_FONT_FMT_TXT_CMAP_SPARSE_FULL" if st["type"] == "SPARSE_FULL" else "LV_FONT_FMT_TXT_CMAP_SPARSE_TINY"
             cmap_struct_lines.append(
                 f"    {{\n"
                 f"        .range_start = {st['range_start']}, .range_length = {st['range_length']}, "
                 f".glyph_id_start = {st['glyph_id_start']},\n"
-                f"        .unicode_list = unicode_list_{i}, .glyph_id_ofs_list = NULL, "
-                f".list_length = {len(st['entries'])}, .type = LV_FONT_FMT_TXT_CMAP_SPARSE_TINY\n"
+                f"        .unicode_list = unicode_list_{i}, .glyph_id_ofs_list = {gid_ofs_expr}, "
+                f".list_length = {len(st['entries'])}, .type = {cmap_type}\n"
                 f"    }}"
             )
 

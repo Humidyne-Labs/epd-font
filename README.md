@@ -1,147 +1,41 @@
-# `epd-font` v3.0.0
+# `epd-font` v4.0.0 — Movable Sub-Cells (`SPEC-EPD-TILE-001` v2.0)
 
-**Deterministic 1-Bit Bi-Level Electrophoretic Display (EPD) Typography Pipeline**  
-*UFO 3 + DesignSpace 5.1 • Hybrid MSDF + OR-Tools CP-SAT Quantization • LVGL `>= 9.6.0` & ESP-IDF Ready*
-
-`epd-font` compiles plain-text, Git-diffable **UFO 3** golden masters (`masters/`) into crisp, optically floored **1-bpp (`LV_COLOR_FORMAT_I1`)** embedded fonts and PUA icon suites tuned for high-contrast electrophoretic displays (reference target: **Waveshare 1.54" V2 / SSD1681**, `200 × 200 px`, `188.15 DPI`, `135 µm` pixel pitch, `3 MByte` Flash budget on **ESP32-S3**).
+A 1-bit bi-level **Tile-Grammar ("Movable Sub-Cells")** font compiler, topology gatekeeper, and direct LVGL v9+ C emitter for `200 x 200 px` (`188.15 DPI`) Monochrome Electrophoretic Displays (ESP32-S3 / Waveshare 1.54" V2 SSD1681).
 
 ---
 
-## Key Features
+## Architecture Overview
 
-- **Single Source of Truth (`masters/`):** All compiled strikes stem deterministically from canonical UFO 3 `.glif` masters (`sans`, `mono`, `symbols`, `terminus`, `icons`) with zero binary `.ttf`/`.otf`/`.bdf` blobs tracked in Git.
-- **Deterministic Mathematical Quantization (`SPEC-EPD-FONT-OPT-002`):** Combines `SPEC-EPD-FONT-PRE-001` vector preconditioning (`runner/preconditioner.py`), Chlumsky 3-channel MSDF (`runner/msdf.py`), and OR-Tools CP-SAT integer optimization (`runner/quantizer.py`) with zero per-glyph post-solve pixel hacks.
-- **Optical-Floor Proportional Scaling (`12–40 px`):** Enforces `>= 2 px` vertical stems for `normal`/`italic` and `>= 3 px` for `bold`/`bold-italic` at small sizes (`14–20 px`), scaling smoothly through `40 px`.
-- **Zero-Dependency ESP-IDF / CMake Firmware Distribution:** Ship either a compact pre-rasterized Strike Vault (`humid1_epd_vault.json.gz`, emitted at CMake configure time in `< 0.15 s` using only Python stdlib) and/or pre-generated LVGL `>= 9.6.0` `.c`/`.h` pairs.
-- **Built-In On-Device LVGL Font Test API:** Every build and firmware distribution emits `humid1_epd_font_test.h` and `humid1_epd_font_test.c` for interactive hardware legibility verification across every compiled font and icon strike.
-- **Automated Verification & Proofs:** Hard mathematical gates (`PRE-GATE-01..07`, `GATE-01..06`), `1x`/`8x`/PSF visual proof sheets, and deterministic agent typography inspection tools (`tools/agent/tools/`).
+Instead of unconstrained pixel rasterization, `epd-font` v4.0.0 synthesizes glyphs on discrete $H_m \times W_m$ macro-grids from **14 legal $2\times 2$ sub-pixel tiles ($\Sigma_{14}$)**—strictly banning the two $2\times 2$ diagonal checkerboards:
+
+1. **Reference & Inventory (`runner/config.py`, `runner/reference.py`):**
+   - Parses [GLYPH_MANIFEST.md](docs/GLYPH_MANIFEST.md) (580 active non-icon codepoints after `config/unicode_scope.json` exclusions) and [ICON_MANIFEST.md](docs/ICON_MANIFEST.md) (1,660 named PUA icons).
+   - Deduplicates homoglyph aliases (`config/homoglyph_aliases.yaml`) and renders high-resolution donor silhouettes from preserved UFO 3 outlines in `masters/`.
+2. **CP-SAT Tile-Grammar Solver (`tools/tile_compiler.py`):**
+   - Solves optimal $\Sigma_{14}$ macro-cell grids via OR-Tools CP-SAT (`solve_tile_glyph`) with class-balanced overlap (`fg_weight=3, bg_weight=2`), horizontal/vertical seam validation, and Tiered Constraint Profiles (`A`, `B`, `C`).
+3. **Multi-Strike Expansion & Style Derivation (`tools/tile_compiler.py`, `runner/pipeline.py`):**
+   - Expands `1x` (`10 px` cap), `1.5x` (`15 px` cap via deterministic 14-entry `TILE_LUT_3X3`), and `2x` (`20 px` cap).
+   - Derives `condensed`, `bold` (preserving tabular $10\text{ px}$ advance via $6\text{ px}$ centered `normal` numerals), and `italic` ($16^\circ$ shear + $2\text{ px}$ horizontal run repair).
+4. **Deterministic Topology Gate & Bounded Decision Agents (`tools/decision_agents.py`):**
+   - Audits every bitmap for $2\times 2$ checkerboards, isolated $1\times 1$ pixels, $1\text{ px}$ hairlines (`HAIRLINE_LT_2PX`), clogged counters (`COUNTER_LT_2X2`), and $\ge 4\text{ px}$ anti-confusable separation.
+   - Provides JSON Schema / llama.cpp GBNF $\Sigma_{14}$ grammars and `ZeroTrustGatekeeper` (max 3 repair attempts) writing verified patches to `config/tile_overrides.yaml` or escalating to `config/review_queue.yaml`.
+5. **Direct LVGL v9+ Emitter & Packager (`tools/emit_lvgl.py`, `runner/pack_dist.py`):**
+   - Emits bit-exact LVGL `>= 9.6.0` `.c`/`.h` arrays (`glyph_dsc[0]` reserved, FP4 `adv_w`, continuous MSB-first 1-bpp packing, 32-bit PUA `uint16_t` cmap chunking, `SPARSE_FULL` homoglyph sharing), Strike Vault (`build/dist/humid1_epd_vault.json.gz`), CSV metrics, and `dist/` firmware packages.
 
 ---
 
-## Quick Start
+## Quick Start (Python 3.12 `.venv`)
 
-### Prerequisites
-- **Python 3.12** managed via [`uv`](https://docs.astral.sh/uv/) (isolated in `.venv`)
-- **Windows** (`.bat` / `.ps1`) or **Linux** (`.sh`) host
-- For firmware compilation: **ESP-IDF** (or CMake `>= 3.16`) + **LVGL `>= 9.6.0`** (uses standard Python 3 only — zero third-party packages required on the firmware build host)
+```powershell
+# Verify isolated Python 3.12 environment
+scripts\epd_font.bat --check-env
 
-### 1. Provision the Isolated Python 3.12 Environment
-```bash
-# Linux / POSIX
-./scripts/setup_venv.sh
+# Targeted build & topology audit (example: 1x sans normal for ASCII digits)
+scripts\epd_font.bat build --scales 1x --modifiers sans --styles normal --codepoints 0x30,0x31,0x38,0x41,0x4F
 
-# Windows
-scripts\setup_venv.bat
+# Run full verification suite
+$env:PYTHONNOUSERSITE='1'
+.\.venv\Scripts\python.exe -m ruff check runner/ tests/ scripts/ tools/
+.\.venv\Scripts\python.exe -m mypy runner/ tests/ tools/tile_compiler.py tools/emit_lvgl.py tools/decision_agents.py
+.\.venv\Scripts\python.exe -m pytest -q
 ```
-
-### 2. Generate Font Assets from Golden Masters
-```bash
-# Linux / POSIX (optional: pass --ppem 14,16,24 for a subset)
-./scripts/01_generate_fonts.sh
-
-# Windows
-scripts\01_generate_fonts.bat
-```
-
-### 3. Run Verification Gates & Visual Proof Sheets
-```bash
-# Linux / POSIX
-./scripts/02_run_audits.sh
-
-# Windows
-scripts\02_run_audits.bat
-```
-Audit ledgers are written to `build/proofs/AUDIT.md` and `build/proofs/audit_report.json`, and flat contact sheets are collected in `build/proofs/all_full_sheets/`.
-
-### 4. Pack the Firmware Distribution Archive
-```bash
-# Linux / POSIX (default: Strike Vault + pre-generated LVGL .c/.h + CMake + Test API + Licenses)
-./scripts/03_pack_dist.sh
-
-# Windows
-scripts\03_pack_dist.bat
-```
-Use `--dist-mode vault` for a Strike-Vault-only package or `--dist-mode c_arrays` for pre-generated `.c`/`.h` pairs only. Supplemental `.bdf`/`.afm` and visual debug `.pbm`/`.bpm` files are strictly excluded from all distributions.
-
----
-
-## ESP-IDF / LVGL `>= 9.6.0` Firmware Integration
-
-Drop the unpacked distribution folder into your ESP-IDF project's `components/epd_fonts/` directory. `CMakeLists.txt` automatically registers the component and invokes `tools/humid1_cmake_font_builder.py` (or compiles pre-generated `fonts/*.c` when `-DEPD_FONT_USE_PREGENERATED=ON` is set):
-
-```c
-#include "humid1_fonts.h"          // Declares all compiled lv_font_t strikes + HUMID1_DEFAULT_FONT
-#include "humid1_epd_font_test.h"  // On-device interactive LVGL >= 9.6.0 font test API
-
-void app_show_font_test(lv_event_cb_t input_cb) {
-    // Render page 0 of the interactive on-device font & icon test suite
-    humid1_epd_font_test_render_page(0, input_cb);
-}
-```
-
-For full CMake, `CONFIG_LV_FONT_CUSTOM_INCLUDE="h1os_fonts.h"`, and hardware scheme details, see [`docs/HOW_TO_GUIDE.md`](docs/HOW_TO_GUIDE.md).
-
----
-
-## Repository Structure
-
-```text
-epd-font/
-├── config/                  # Declarative TOML/YAML/JSON pipeline & firmware configs
-│   ├── project.toml         # Master metrics, stem schedule, preconditioner & CP-SAT params
-│   ├── recipe.yaml          # 5-stage pipeline manifest
-│   ├── donors.yaml          # Curated Unicode block scope & donor metadata
-│   ├── icons.yaml           # PUA icon suite definitions
-│   ├── proofs.yaml          # Specimen strings & EPD optical PSF parameters
-│   ├── unicode_scope.json   # Curated academic math exclusion scope
-│   ├── h1os_epd_v3.scheme.json  # Default H1OS v3 firmware distribution scheme
-│   └── sizes/ppem_*.yaml    # Per-PPEM DesignSpace 5.1 axis coordinates (14–40 px)
-├── designspaces/            # Generated DesignSpace 5.1 XML definitions
-├── docs/                    # How-to guide, maintainer spec, latest test results & templates
-├── masters/                 # Canonical UFO 3 golden masters & SPDX upstream licenses
-├── runner/                  # Core Python v3 compiler, preconditioner, MSDF, CP-SAT, gates & packager
-├── scripts/                 # Cross-platform runnable .bat / .sh / .ps1 workflow launchers
-├── tests/                   # Pytest unit & end-to-end verification suite
-├── tools/
-│   ├── agent/               # Zero-dependency typography, BDF/PBM & icon inspection tools
-│   └── fw/                  # Zero-dependency ESP-IDF/CMake emitter & LVGL test harness
-├── esp32s3-N8R8-hw_scheme.json  # Reference ESP32-S3 + Waveshare 1.54" V2 hardware profile
-└── generic_hw.json          # Generic 32-bit MCU reference hardware profile
-```
-
----
-
-## Documentation
-
-- **[How-To Guide (`docs/HOW_TO_GUIDE.md`)](docs/HOW_TO_GUIDE.md):** End-to-end build, audit, distribution packaging, ESP-IDF/CMake integration, and agent tool usage.
-- **[Maintainer Specification (`docs/MAINTAINER_SPEC.md`)](docs/MAINTAINER_SPEC.md):** Golden master invariants, mathematical gate contracts, Strike Vault schema, LVGL `>= 9.6.0` ABI rules, and release checklist.
-- **[Latest Test Results (`docs/ERR-EPD-FONT-001_Issues_Report.md`)](docs/ERR-EPD-FONT-001_Issues_Report.md):** Most recent 108-strike verification ledger (`3,968 / 3,968` `PRE-GATE-01..07` 100% pass; `63,880 / 63,936` = `99.91%` overall pass).
-- **[Agent Engineering Spec (`AGENTS.md`)](AGENTS.md):** Always-active engineering invariants and nomenclature standards.
-- **[Runnable Scripts (`scripts/README.md`)](scripts/README.md):** Quick reference for all `.bat`, `.sh`, and `.ps1` entry points.
-
----
-
-## Font & Icon License Compliance
-
-The `epd-font` toolchain, build scripts, CMake modules, and generated LVGL C/H wrappers are licensed under the **[MIT License](LICENSE)** (`Copyright (c) 2026 HUMIDYNE-LABS`).
-
-All upstream glyph and icon masters in `masters/` retain their original open-source licenses, which are preserved verbatim in [`masters/licenses/`](masters/licenses/) and automatically bundled into every packed firmware distribution (`dist/.../licenses/`):
-
-| Master Family | Upstream Donor | License | License File |
-| :--- | :--- | :--- | :--- |
-| `masters/sans/` | Roboto Flex `v3.200` | SIL OFL-1.1 | [`OFL-RobotoFlex.txt`](masters/licenses/OFL-RobotoFlex.txt) |
-| `masters/mono/` | Recursive Mono-Linear `v1.085` | SIL OFL-1.1 | [`OFL-Recursive.txt`](masters/licenses/OFL-Recursive.txt) |
-| `masters/symbols/` | DejaVu `v2.37` & STIX Two `v2.13b171` | Bitstream Vera / SIL OFL-1.1 | [`LICENSE-DejaVu.txt`](masters/licenses/LICENSE-DejaVu.txt), [`OFL-STIXTwo.txt`](masters/licenses/OFL-STIXTwo.txt) |
-| `masters/terminus/` | Terminus Font `v4.49.1` | SIL OFL-1.1 | [`OFL-Terminus.txt`](masters/licenses/OFL-Terminus.txt) |
-| `masters/icons/` | Font Awesome 7 Free | CC-BY-4.0 / SIL OFL-1.1 | [`LICENSE-FontAwesome7.txt`](masters/licenses/LICENSE-FontAwesome7.txt) |
-| `masters/icons/` | Lucide Icons | ISC License | [`LICENSE-Lucide.txt`](masters/licenses/LICENSE-Lucide.txt) |
-| `masters/icons/` | Phosphor Icons | MIT License | [`LICENSE-Phosphor.txt`](masters/licenses/LICENSE-Phosphor.txt) |
-| `masters/icons/` | Tabler Icons | MIT License | [`LICENSE-Tabler.txt`](masters/licenses/LICENSE-Tabler.txt) |
-
----
-
-## Attribution & Acknowledgments
-
-- **Author:** **[Humiditron](https://github.com/humiditron)** (*Humidyne Labs*) — creator, architect, and maintainer of `epd-font` and `H1OS`.
-- **AI Engineering & Release Audit:** **Gemini** — architectural collaborator across the UFO 3 / MSDF / CP-SAT pipeline design, v3.0.0 repository sanity audit, code modularization, and public release documentation.
-- **Special Thanks to the Antigravity Team:** Huge appreciation goes out to the **Antigravity team** for their phenomenal engineering, relentless polish, and rock-solid developer experience. Building, iterating, and refining a complex embedded typography pipeline across dozens of revisions would not have been nearly as fast, reliable, or enjoyable without all of their hard work.

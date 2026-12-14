@@ -1,0 +1,174 @@
+schema_version: "2.0"
+spec_id: "SPEC-EPD-TILE-001"
+
+# Partition 1,660 PUA icons into Tier 1 (Core UI, compiled across all sizes)
+# and Tier 2 (Extended Catalog, compiled only on explicit manifest/size demand).
+flash_budget:
+  all_1660_uncompressed_est_bytes: 972800
+  tier1_budget_bytes: 196608
+  tier1_sizes_px: [12, 16, 20, 24, 32]
+  tier2_default_sizes_px: [24]
+
+tier1_core:
+  icon_fa7_solid:
+    - "0xF00C" # check
+    - "0xF00D" # xmark
+    - "0xF011" # power-off
+    - "0xF012" # signal
+    - "0xF013" # gear
+    - "0xF015" # house
+    - "0xF017" # clock
+    - "0xF019" # download
+    - "0xF021" # arrows-rotate
+    - "0xF023" # lock
+    - "0xF026" # volume-off
+    - "0xF027" # volume-low
+    - "0xF028" # volume-high
+    - "0xF043" # droplet
+    - "0xF04B" # play
+    - "0xF04C" # pause
+    - "0xF04D" # stop
+    - "0xF053" # chevron-left
+    - "0xF054" # chevron-right
+    - "0xF055" # circle-plus
+    - "0xF056" # circle-minus
+    - "0xF057" # circle-xmark
+    - "0xF058" # circle-check
+    - "0xF05A" # circle-info
+    - "0xF067" # plus
+    - "0xF068" # minus
+    - "0xF06C" # leaf
+    - "0xF06D" # fire
+    - "0xF06E" # eye
+    - "0xF070" # eye-slash
+    - "0xF071" # triangle-exclamation
+    - "0xF077" # chevron-up
+    - "0xF078" # chevron-down
+    - "0xF09C" # unlock
+    - "0xF0C2" # cloud
+    - "0xF0C9" # bars
+    - "0xF0E7" # bolt
+    - "0xF0F3" # bell
+    - "0xF185" # sun
+    - "0xF186" # moon
+    - "0xF1EB" # wifi
+    - "0xF240" # battery-full
+    - "0xF241" # battery-three-quarters
+    - "0xF242" # battery-half
+    - "0xF243" # battery-quarter
+    - "0xF244" # battery-empty
+    - "0xF2C9" # temperature-half
+    - "0xF2DB" # microchip
+    - "0xF491" # thermometer
+    - "0xF624" # gauge
+    - "0xF72E" # wind
+    - "0xF73D" # cloud-rain
+    - "0xF7C2" # sd-card
+
+  icon_lucide_regular:
+    - "0xE038" # activity
+    - "0xE03A" # alarm-clock
+    - "0xE053" # battery
+    - "0xE054" # battery-charging
+    - "0xE055" # battery-full
+    - "0xE056" # battery-low
+    - "0xE057" # battery-medium
+    - "0xE059" # bell
+    - "0xE05C" # bluetooth
+    - "0xE06C" # check
+    - "0xE06D" # chevron-down
+    - "0xE06E" # chevron-left
+    - "0xE06F" # chevron-right
+    - "0xE070" # chevron-up
+    - "0xE077" # alert-circle
+    - "0xE07C" # check-circle
+    - "0xE087" # clock
+    - "0xE088" # cloud
+    - "0xE0A9" # cpu
+    - "0xE0B4" # droplet
+    - "0xE0F5" # home
+    - "0xE0F9" # info
+    - "0xE10B" # lock
+    - "0xE10C" # unlock
+    - "0xE115" # menu
+    - "0xE11E" # moon
+    - "0xE140" # power
+    - "0xE151" # search
+    - "0xE154" # settings
+    - "0xE178" # sun
+    - "0xE186" # thermometer
+    - "0xE193" # alert-triangle
+    - "0xE1AE" # wifi
+    - "0xE1B0" # wind
+    - "0xE1B2" # x
+    - "0xE1B4" # zap
+    - "0xE1BF" # gauge
+
+  icon_phosphor_regular:
+    - "0xE000" # pulse
+    - "0xE006" # alarm
+    - "0xE0BA" # battery-charging
+    - "0xE0BE" # battery-empty
+    - "0xE0C0" # battery-full
+    - "0xE0C2" # battery-high
+    - "0xE0C4" # battery-low
+    - "0xE0C6" # battery-medium
+    - "0xE0CE" # bell
+    - "0xE0DA" # bluetooth
+    - "0xE182" # check
+    - "0xE19A" # clock
+    - "0xE1AA" # cloud
+    - "0xE210" # drop
+    - "0xE270" # gear
+    - "0xE2C2" # house
+    - "0xE2CE" # info
+    - "0xE2DE" # lightning
+    - "0xE2FA" # lock
+    - "0xE3DA" # power
+    - "0xE472" # sun
+    - "0xE4EA" # wifi-high
+    - "0xE4F6" # x
+    - "0xE5C6" # thermometer
+    - "0xE628" # gauge
+
+  icon_tabler_regular:
+    - "0xEA05" # alert-circle
+    - "0xEA06" # alert-triangle
+    - "0xEA2F" # battery-1
+    - "0xEA30" # battery-2
+    - "0xEA31" # battery-3
+    - "0xEA32" # battery-4
+    - "0xEA33" # battery-charging
+    - "0xEA34" # battery
+    - "0xEA35" # bell
+    - "0xEA37" # bluetooth
+    - "0xEA38" # bolt
+    - "0xEA5E" # check
+    - "0xEA70" # clock
+    - "0xEA76" # cloud
+    - "0xEA97" # droplet
+    - "0xEAB1" # gauge
+    - "0xEAC1" # home
+    - "0xEAC5" # info-circle
+    - "0xEAE2" # lock
+    - "0xEB0D" # power
+    - "0xEB20" # settings
+    - "0xEB30" # sun
+    - "0xEB52" # wifi
+    - "0xEB55" # x
+    - "0xEF67" # thermometer
+
+  icon_tabler_filled:
+    - "0xEE80" # droplet-filled
+    - "0xF668" # battery-filled
+    - "0xF669" # bell-filled
+    - "0xF673" # cloud-filled
+    - "0xF684" # moon-filled
+    - "0xF69E" # settings-filled
+    - "0xF6A9" # sun-filled
+    - "0xF6EE" # alert-circle-filled
+    - "0xF6F0" # alert-triangle-filled
+    - "0xFC2C" # gauge-filled
+    - "0x10021" # bolt-filled
+    - "0x101E6" # check-filled
+    - "0x102B3" # home-filled

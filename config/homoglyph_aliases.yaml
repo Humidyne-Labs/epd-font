@@ -1,0 +1,37 @@
+schema_version: "2.0"
+spec_id: "SPEC-EPD-TILE-001"
+
+# Canonical codepoint -> aliased codepoint(s) sharing a single glyph_id in LVGL cmaps.
+# Prevents false-positive Hamming uniqueness failures and reduces flash ROM usage.
+aliases:
+  # Latin / Greek identical capitals (13 pairs)
+  "0x0041": ["0x0391"] # A / Α
+  "0x0042": ["0x0392"] # B / Β
+  "0x0045": ["0x0395"] # E / Ε
+  "0x005A": ["0x0396"] # Z / Ζ
+  "0x0048": ["0x0397"] # H / Η
+  "0x0049": ["0x0399"] # I / Ι
+  "0x004B": ["0x039A"] # K / Κ
+  "0x004D": ["0x039C"] # M / Μ
+  "0x004E": ["0x039D"] # N / Ν
+  "0x004F": ["0x039F"] # O / Ο
+  "0x0050": ["0x03A1"] # P / Ρ
+  "0x0054": ["0x03A4"] # T / Τ
+  "0x0058": ["0x03A7"] # X / Χ
+
+  # Unit / Symbol pairs (3 pairs)
+  "0x00B5": ["0x03BC"] # µ / μ
+  "0x2126": ["0x03A9"] # Ω / Ω
+  "0x002D": ["0x2212"] # - / −
+
+# Non-aliased confusable pairs that must maintain >= min_hamming_px (4 px) separation
+anti_confusable_pairs:
+  - ["0x0030", "0x004F"] # 0 vs O
+  - ["0x0031", "0x0049"] # 1 vs I
+  - ["0x0031", "0x006C"] # 1 vs l
+  - ["0x0031", "0x007C"] # 1 vs |
+  - ["0x0049", "0x006C"] # I vs l
+  - ["0x0049", "0x007C"] # I vs |
+  - ["0x006C", "0x007C"] # l vs |
+  - ["0x0035", "0x0053"] # 5 vs S
+  - ["0x0038", "0x0042"] # 8 vs B

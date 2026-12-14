@@ -23,16 +23,22 @@ import signal
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, List, Optional, Sequence
+from typing import Any, List, NoReturn, Optional, Sequence
 
-from epd_font_test_harness import (
-    build_icon_sample_c_str,
-    emit_epd_font_test_harness,
-)
+try:
+    from epd_font_test_harness import (
+        build_icon_sample_c_str,
+        emit_epd_font_test_harness,
+    )
+except ImportError:
+    from tools.fw.epd_font_test_harness import (
+        build_icon_sample_c_str,
+        emit_epd_font_test_harness,
+    )
 
-TOOL_VERSION = "3.0.0"
+TOOL_VERSION = "4.0.0"
 REPO_NAME = "epd-font"
-PROJECT_TAGLINE = "UFO 3 + DesignSpace 5.1 1-bit bi-level EPD typography system for embedded displays"
+PROJECT_TAGLINE = "Movable Sub-Cells (Sigma-14 Tile-Grammar) 1-bit bi-level EPD typography system for LVGL v9+ embedded displays"
 PUBLIC_REPO_URL = "https://github.com/Humidyne-Labs/epd-font"
 HUMIDITRON_URL = "https://github.com/humiditron"
 
@@ -79,7 +85,7 @@ def install_clean_signal_handlers() -> None:
         pass
 
 
-def fail_gracefully(message: str, hint: Optional[str] = None, exit_code: int = 1) -> None:
+def fail_gracefully(message: str, hint: Optional[str] = None, exit_code: int = 1) -> NoReturn:
     """Print a structured diagnostic error message and exit cleanly."""
     sys.stderr.write(f"[!] Configuration / Argument Error: {message}\n")
     if hint:

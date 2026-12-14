@@ -18,7 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, List, Optional, Sequence, Tuple
 
-TOOL_VERSION = "3.0.0"
+TOOL_VERSION = "4.0.0"
 
 
 def build_icon_sample_c_str(codepoints: Sequence[int], max_icons: int = 16) -> str:
@@ -46,7 +46,10 @@ def emit_epd_font_test_harness(
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     if hw_spec is None:
-        from humid1_runtime import load_and_validate_hardware_scheme
+        try:
+            from humid1_runtime import load_and_validate_hardware_scheme
+        except ImportError:
+            from tools.fw.humid1_runtime import load_and_validate_hardware_scheme
 
         hw_spec = load_and_validate_hardware_scheme(scheme_cfg=scheme_cfg or {})
 

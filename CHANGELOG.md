@@ -2,6 +2,24 @@
 
 All notable changes to the `epd-font` repository ([Humidyne-Labs/epd-font](https://github.com/Humidyne-Labs/epd-font)) designed and developed by [Humiditron](https://github.com/humiditron) and the AI/LLM Collaborative Development Partner are documented in this file.
 
+## [4.0.0] - 2026-12-13
+
+### Added
+- **Movable Sub-Cells ($\Sigma_{14}$ Tile-Grammar) Architecture (`SPEC-EPD-TILE-001` v2.0)**:
+  - `tools/tile_compiler.py`: 14-tile $2\times 2$ grammar excluding diagonal checkerboards, horizontal/vertical physical seam validation (`is_valid_pair_h`, `is_valid_pair_v`), deterministic 14-entry `TILE_LUT_3X3` for `1.5x` (`15 px`) expansion, morphological `validate_glyph_topology()` across Tiered Constraint Profiles `A`/`B`/`C`, class-balanced OR-Tools CP-SAT `solve_tile_glyph()`, conflict-free `derive_condensed()`/`derive_bold()`/`derive_italic()`, and `validate_anti_confusables()`.
+  - `tools/emit_lvgl.py`: Direct LVGL `>= 9.6.0` C/H emitter with reserved `glyph_dsc[0]`, FP4 `adv_w`, continuous MSB-first 1-bpp packing, 32-bit PUA `uint16_t` cmap chunking, and `LV_FONT_FMT_TXT_CMAP_SPARSE_FULL` shared `glyph_id` support for homoglyph aliases.
+  - `tools/decision_agents.py`: Bounded local VLM/LLM repair contracts with strict $\Sigma_{14}$ JSON Schema & llama.cpp GBNF grammars, $4\times$ side-by-side PNG proof rendering, and `ZeroTrustGatekeeper` (max 3 attempts) persisting verified patches to `config/tile_overrides.yaml` or escalating to `config/review_queue.yaml`.
+  - Declarative v4 configurations (`config/font_metrics.yaml`, `config/homoglyph_aliases.yaml`, `config/icon_tiers.yaml`, `config/icon_fallback_map.yaml`, `config/tile_overrides.yaml`, `config/review_queue.yaml`, `config/h1os_tile_v4.scheme.json`) and new `pytest` suite (`tests/test_tile_grammar.py`, `tests/test_topology_and_profiles.py`, `tests/test_cpsat_and_styles.py`, `tests/test_lvgl_emitter_and_tools.py`).
+
+### Changed
+- Replaced `runner/` preconditioning/DesignSpace/MSDF modules with `runner/config.py`, `runner/reference.py`, `runner/pipeline.py`, `runner/pack_dist.py`, and `runner/epd_font_cli.py`, preserving all donor UFO 3 outlines in `masters/`, `docs/GLYPH_MANIFEST.md`, and `docs/ICON_MANIFEST.md`.
+- Upgraded `tools/agent/tools/epd_typography.py` to v4.0.0 with automatic `docs/ICON_MANIFEST.md` catalog resolution across all 1,660 PUA icons, and updated `tools/fw/humid1_fw_emit.py` to support `LV_FONT_FMT_TXT_CMAP_SPARSE_FULL` homoglyph aliasing.
+
+### Removed
+- Removed retired v3 DesignSpace XMLs (`designspaces/`), per-PPEM size YAMLs (`config/sizes/`), `config/donors.yaml`, `config/proofs.yaml`, `masters/{glyph_calibration,precondition_manifest}.json`, and legacy v3 `runner/` and `tests/` modules.
+
+---
+
 ## [3.0.0] - 2026-11-29
 
 ### Added

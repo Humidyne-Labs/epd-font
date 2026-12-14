@@ -1,3 +1,5 @@
-"""EPD Bi-Level Typography System (SPEC-EPD-FONT-001 Rev 1.1 / v3.0.0)."""
+"""epd-font v4.0.0 — Movable Sub-Cells (SPEC-EPD-TILE-001 v2.0) Pipeline Package."""
 
-__version__ = "3.0.0"
+__version__ = "4.0.0"
+__spec_id__ = "SPEC-EPD-TILE-001"
+__spec_rev__ = "2.0"

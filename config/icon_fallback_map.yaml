@@ -1,0 +1,10 @@
+version: 1
+threshold_px: 16
+fallbacks: []
+# Schema example (SPEC-EPD-TILE-001 Section 2.6):
+# - source_codepoint: "U+E142"
+#   source_name: "fa7_solid:building-circle-arrow-right"
+#   reason: "counter_collapse_at_10px"
+#   fallback_codepoint: "U+E140"
+#   fallback_name: "fa7_solid:building"
+#   approved_by: "designer" # or "agent_pending_review"

@@ -53,30 +53,30 @@
       <point x="198" y="3"/>
     </contour>
     <contour>
-      <point x="290" y="175" type="curve" smooth="yes"/>
-      <point x="315" y="175"/>
-      <point x="335" y="183"/>
-      <point x="349" y="199" type="curve" smooth="yes"/>
-      <point x="363" y="216"/>
-      <point x="371" y="239"/>
-      <point x="371" y="268" type="curve" smooth="yes"/>
-      <point x="371" y="297"/>
-      <point x="363" y="319"/>
-      <point x="349" y="336" type="curve" smooth="yes"/>
-      <point x="335" y="352"/>
-      <point x="315" y="360"/>
-      <point x="290" y="360" type="curve" smooth="yes"/>
-      <point x="264" y="360"/>
-      <point x="244" y="352"/>
-      <point x="231" y="337" type="curve" smooth="yes"/>
-      <point x="217" y="321"/>
-      <point x="211" y="298"/>
-      <point x="211" y="268" type="curve" smooth="yes"/>
-      <point x="211" y="237"/>
-      <point x="217" y="214"/>
-      <point x="231" y="198" type="curve" smooth="yes"/>
-      <point x="244" y="183"/>
-      <point x="264" y="175"/>
+      <point x="290" y="175.0" type="curve" smooth="yes"/>
+      <point x="315" y="175.0"/>
+      <point x="335" y="182.14"/>
+      <point x="349" y="196.41" type="curve" smooth="yes"/>
+      <point x="363" y="211.57"/>
+      <point x="371" y="232.08"/>
+      <point x="371" y="257.95" type="curve" smooth="yes"/>
+      <point x="371" y="283.81"/>
+      <point x="363" y="303.43"/>
+      <point x="349" y="318.59" type="curve" smooth="yes"/>
+      <point x="335" y="332.86"/>
+      <point x="315" y="340.0"/>
+      <point x="290" y="340.0" type="curve" smooth="yes"/>
+      <point x="264" y="340.0"/>
+      <point x="244" y="332.86"/>
+      <point x="231" y="319.49" type="curve" smooth="yes"/>
+      <point x="217" y="305.22"/>
+      <point x="211" y="284.7"/>
+      <point x="211" y="257.95" type="curve" smooth="yes"/>
+      <point x="211" y="230.3"/>
+      <point x="217" y="209.78"/>
+      <point x="231" y="195.51" type="curve" smooth="yes"/>
+      <point x="244" y="182.14"/>
+      <point x="264" y="175.0"/>
     </contour>
   </outline>
 </glyph>

@@ -62,13 +62,13 @@
       <point x="32" y="266" type="curve" smooth="yes"/>
     </contour>
     <contour>
-      <point x="342" y="794" type="line"/>
-      <point x="260" y="794" type="line"/>
-      <point x="105" y="596" type="line"/>
-      <point x="230" y="596" type="line"/>
-      <point x="301" y="672" type="line"/>
-      <point x="373" y="596" type="line"/>
-      <point x="499" y="596" type="line"/>
+      <point x="342" y="814" type="line"/>
+      <point x="260" y="814" type="line"/>
+      <point x="105" y="616" type="line"/>
+      <point x="230" y="616" type="line"/>
+      <point x="301" y="692" type="line"/>
+      <point x="373" y="616" type="line"/>
+      <point x="499" y="616" type="line"/>
     </contour>
   </outline>
 </glyph>

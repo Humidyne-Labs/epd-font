@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uniE3B6" format="2">
+  <advance width="1000"/>
+  <unicode hex="E3B6"/>
+  <outline>
+    <contour>
+      <point x="814.45" y="685.55" type="line"/>
+      <point x="822.27" y="694.66"/>
+      <point x="828.12" y="705.73"/>
+      <point x="828.12" y="718.75" type="curve" smooth="yes"/>
+      <point x="828.12" y="744.79"/>
+      <point x="807.29" y="765.62"/>
+      <point x="781.25" y="765.62" type="curve" smooth="yes"/>
+      <point x="768.23" y="765.62"/>
+      <point x="755.86" y="761.07"/>
+      <point x="748.05" y="751.95" type="curve"/>
+      <point x="185.55" y="189.45" type="line"/>
+      <point x="176.43" y="181.64"/>
+      <point x="171.88" y="169.27"/>
+      <point x="171.88" y="156.25" type="curve" smooth="yes"/>
+      <point x="171.88" y="130.21"/>
+      <point x="192.71" y="109.38"/>
+      <point x="218.75" y="109.38" type="curve" smooth="yes"/>
+      <point x="231.77" y="109.38"/>
+      <point x="242.84" y="115.23"/>
+      <point x="251.95" y="123.05" type="curve"/>
+    </contour>
+    <contour>
+      <point x="859.38" y="234.38" type="curve" smooth="yes"/>
+      <point x="859.38" y="278.65"/>
+      <point x="842.12" y="317.38"/>
+      <point x="813.48" y="344.73" type="curve" smooth="yes"/>
+      <point x="784.83" y="373.37"/>
+      <point x="746.09" y="390.62"/>
+      <point x="703.12" y="390.62" type="curve" smooth="yes"/>
+      <point x="660.16" y="390.62"/>
+      <point x="623.37" y="375.33"/>
+      <point x="592.77" y="344.73" type="curve" smooth="yes"/>
+      <point x="562.17" y="314.13"/>
+      <point x="546.88" y="277.34"/>
+      <point x="546.88" y="234.38" type="curve" smooth="yes"/>
+      <point x="546.88" y="191.41"/>
+      <point x="562.17" y="154.62"/>
+      <point x="592.77" y="124.02" type="curve" smooth="yes"/>
+      <point x="623.37" y="93.42"/>
+      <point x="660.16" y="78.12"/>
+      <point x="703.12" y="78.12" type="curve" smooth="yes"/>
+      <point x="746.09" y="78.12"/>
+      <point x="782.88" y="93.42"/>
+      <point x="813.48" y="124.02" type="curve" smooth="yes"/>
+      <point x="844.08" y="154.62"/>
+      <point x="859.38" y="191.41"/>
+    </contour>
+    <contour>
+      <point x="186.52" y="530.27" type="curve" smooth="yes"/>
+      <point x="213.87" y="501.63"/>
+      <point x="253.91" y="484.38"/>
+      <point x="296.88" y="484.38" type="curve" smooth="yes"/>
+      <point x="339.84" y="484.38"/>
+      <point x="376.63" y="499.67"/>
+      <point x="407.23" y="530.27" type="curve" smooth="yes"/>
+      <point x="437.83" y="560.87"/>
+      <point x="453.12" y="597.66"/>
+      <point x="453.12" y="640.62" type="curve" smooth="yes"/>
+      <point x="453.12" y="683.59"/>
+      <point x="437.83" y="720.38"/>
+      <point x="407.23" y="750.98" type="curve" smooth="yes"/>
+      <point x="376.63" y="781.58"/>
+      <point x="339.84" y="796.88"/>
+      <point x="296.88" y="796.88" type="curve" smooth="yes"/>
+      <point x="253.91" y="796.88"/>
+      <point x="217.12" y="781.58"/>
+      <point x="186.52" y="750.98" type="curve" smooth="yes"/>
+      <point x="155.92" y="720.38"/>
+      <point x="140.62" y="683.59"/>
+      <point x="140.62" y="640.62" type="curve" smooth="yes"/>
+      <point x="140.62" y="597.66"/>
+      <point x="157.88" y="558.92"/>
+    </contour>
+    <contour>
+      <point x="765.62" y="234.38" type="curve" smooth="yes"/>
+      <point x="765.62" y="216.8"/>
+      <point x="759.6" y="201.99"/>
+      <point x="747.56" y="189.94" type="curve" smooth="yes"/>
+      <point x="735.51" y="177.9"/>
+      <point x="720.7" y="171.88"/>
+      <point x="703.12" y="171.88" type="curve" smooth="yes"/>
+      <point x="685.55" y="171.88"/>
+      <point x="670.74" y="178.06"/>
+      <point x="658.69" y="190.43" type="curve" smooth="yes"/>
+      <point x="646.65" y="202.8"/>
+      <point x="640.62" y="217.45"/>
+      <point x="640.62" y="234.38" type="curve" smooth="yes"/>
+      <point x="640.62" y="251.95"/>
+      <point x="646.65" y="266.76"/>
+      <point x="658.69" y="278.81" type="curve" smooth="yes"/>
+      <point x="670.74" y="290.85"/>
+      <point x="685.55" y="296.88"/>
+      <point x="703.12" y="296.88" type="curve" smooth="yes"/>
+      <point x="720.05" y="296.88"/>
+      <point x="736.65" y="290.04"/>
+      <point x="747.07" y="278.32" type="curve"/>
+      <point x="758.79" y="267.9"/>
+      <point x="765.62" y="251.3"/>
+    </contour>
+    <contour>
+      <point x="234.38" y="640.62" type="curve" smooth="yes"/>
+      <point x="234.38" y="657.55"/>
+      <point x="241.21" y="674.15"/>
+      <point x="252.93" y="684.57" type="curve"/>
+      <point x="263.35" y="696.29"/>
+      <point x="279.95" y="703.12"/>
+      <point x="296.88" y="703.12" type="curve" smooth="yes"/>
+      <point x="314.45" y="703.12"/>
+      <point x="329.26" y="696.94"/>
+      <point x="341.31" y="684.57" type="curve" smooth="yes"/>
+      <point x="353.35" y="672.2"/>
+      <point x="359.38" y="657.55"/>
+      <point x="359.38" y="640.62" type="curve" smooth="yes"/>
+      <point x="359.38" y="623.05"/>
+      <point x="353.35" y="608.24"/>
+      <point x="341.31" y="596.19" type="curve" smooth="yes"/>
+      <point x="329.26" y="584.15"/>
+      <point x="314.45" y="578.12"/>
+      <point x="296.88" y="578.12" type="curve" smooth="yes"/>
+      <point x="279.3" y="578.12"/>
+      <point x="264.49" y="584.15"/>
+      <point x="252.44" y="596.19" type="curve" smooth="yes"/>
+      <point x="240.4" y="608.24"/>
+      <point x="234.38" y="623.05"/>
+    </contour>
+  </outline>
+</glyph>

@@ -468,7 +468,7 @@
     <instance name="epd_condensed_normal_40px" familyname="EPD Condensed" stylename="normal 40px">
       <location>
         <dimension name="Weight" xvalue="410"/>
-        <dimension name="Width" xvalue="78"/>
+        <dimension name="Width" xvalue="80"/>
         <dimension name="Optical Size" xvalue="40"/>
         <dimension name="Counter Transparency" xvalue="475"/>
         <dimension name="Horizontal Bar Thickness" xvalue="75"/>
@@ -497,7 +497,7 @@
     <instance name="epd_condensed_italic_40px" familyname="EPD Condensed" stylename="italic 40px">
       <location>
         <dimension name="Weight" xvalue="410"/>
-        <dimension name="Width" xvalue="78"/>
+        <dimension name="Width" xvalue="80"/>
         <dimension name="Optical Size" xvalue="40"/>
         <dimension name="Counter Transparency" xvalue="475"/>
         <dimension name="Horizontal Bar Thickness" xvalue="75"/>

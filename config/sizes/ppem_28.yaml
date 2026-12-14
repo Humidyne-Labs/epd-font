@@ -14,7 +14,7 @@ instances:
       wdth: 100
       opsz: 28
       XTRA: 475
-      YOPQ: 75
+      YOPQ: 68
       ital: 0
       MONO: 0
       XOPQ: 102
@@ -28,7 +28,7 @@ instances:
       wdth: 100
       opsz: 28
       XTRA: 475
-      YOPQ: 75
+      YOPQ: 68
       ital: 1
       MONO: 0
       XOPQ: 102
@@ -38,11 +38,11 @@ instances:
     target_stem_px: 5
     target_hbar_px: 3
     axes:
-      wght: 720
+      wght: 715
       wdth: 100
       opsz: 28
       XTRA: 520
-      YOPQ: 80
+      YOPQ: 72
       ital: 0
       MONO: 0
       XOPQ: 135
@@ -52,11 +52,11 @@ instances:
     target_stem_px: 5
     target_hbar_px: 3
     axes:
-      wght: 720
+      wght: 715
       wdth: 100
       opsz: 28
       XTRA: 520
-      YOPQ: 80
+      YOPQ: 72
       ital: 1
       MONO: 0
       XOPQ: 135
@@ -67,10 +67,10 @@ instances:
     target_hbar_px: 2
     axes:
       wght: 420
-      wdth: 78
+      wdth: 80
       opsz: 28
       XTRA: 475
-      YOPQ: 75
+      YOPQ: 68
       ital: 0
       MONO: 0
       XOPQ: 102
@@ -81,10 +81,10 @@ instances:
     target_hbar_px: 2
     axes:
       wght: 420
-      wdth: 78
+      wdth: 80
       opsz: 28
       XTRA: 475
-      YOPQ: 75
+      YOPQ: 68
       ital: 1
       MONO: 0
       XOPQ: 102
@@ -94,11 +94,11 @@ instances:
     target_stem_px: 5
     target_hbar_px: 3
     axes:
-      wght: 720
+      wght: 715
       wdth: 80
       opsz: 28
       XTRA: 520
-      YOPQ: 80
+      YOPQ: 72
       ital: 0
       MONO: 0
       XOPQ: 135
@@ -108,11 +108,11 @@ instances:
     target_stem_px: 5
     target_hbar_px: 3
     axes:
-      wght: 720
+      wght: 715
       wdth: 80
       opsz: 28
       XTRA: 520
-      YOPQ: 80
+      YOPQ: 72
       ital: 1
       MONO: 0
       XOPQ: 135
@@ -140,7 +140,7 @@ instances:
     target_stem_px: 5
     target_hbar_px: 3
     axes:
-      wght: 750
+      wght: 745
       ital: 0
       MONO: 1
   mono_bold-italic:
@@ -149,6 +149,6 @@ instances:
     target_stem_px: 5
     target_hbar_px: 3
     axes:
-      wght: 750
+      wght: 745
       ital: 1
       MONO: 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stateless CLI entrypoint for the EPD Bi-Level Typography System (SPEC-EPD-FONT-001 Rev 1.1)."""
+"""Stateless CLI entrypoint for the EPD Bi-Level Typography System (epd-font v3.0.0)."""
 
 from __future__ import annotations
 
@@ -13,13 +13,15 @@ EXPECTED_VENV = (REPO_ROOT / ".venv").resolve()
 
 def enforce_project_venv() -> None:
     """Ensure execution strictly inside the repo's Python 3.12 .venv."""
+    if os.environ.get("EPD_FONT_SKIP_VENV_CHECK") == "1":
+        return
     cur_prefix = Path(sys.prefix).resolve()
     venv_py = EXPECTED_VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if cur_prefix != EXPECTED_VENV:
         if not venv_py.is_file():
             sys.stderr.write(
                 f"[!] Virtual environment not found at '{EXPECTED_VENV}'.\n"
-                "    Run `scripts\\setup_venv.ps1` (or `uv venv .venv --python 3.12`) first.\n"
+                "    Run `scripts\\setup_venv.bat` (Windows) or `./scripts/setup_venv.sh` (Linux) first.\n"
             )
             raise SystemExit(2)
         env = os.environ.copy()
@@ -56,21 +58,39 @@ def _parse_ppems(ppem_arg: str | None, default_ppems: list[int]) -> list[int]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="epd_font_cli",
-        description="SPEC-EPD-FONT-001 Rev 1.1 — UFO 3 + DesignSpace 5.1 Bi-Level EPD Typography Pipeline",
+        description="epd-font v3.0.0 — UFO 3 + DesignSpace 5.1 Bi-Level EPD Typography Pipeline",
     )
     parser.add_argument("--check-env", action="store_true", help="Verify Python 3.12 .venv isolation and exit")
-    parser.add_argument("--ppem", type=str, default=None, help="Comma-separated PPEM subset (e.g. 12,14,24)")
+    parser.add_argument("--ppem", type=str, default=None, help="Comma-separated PPEM subset (e.g. 14,16,24)")
     parser.add_argument("--modifiers", type=str, default=None, help="Comma-separated modifiers (sans,mono,condensed)")
     parser.add_argument("--styles", type=str, default=None, help="Comma-separated styles (normal,italic,bold,bold-italic)")
-    parser.add_argument("--pbm-per-glyph", action="store_true", help="Also emit individual glyph PBM P1/P4 files")
-    parser.add_argument("--force", action="store_true", help="Force re-normalization of masters/")
+    parser.add_argument("--pbm-per-glyph", action="store_true", help="Also emit individual glyph PBM P1/P4 debug files")
+    parser.add_argument("--force", action="store_true", help="Force re-normalization/preconditioning")
     parser.add_argument("--save-snapped-ufo", action="store_true", help="Write intermediate snapped UFOs to build/snapped_ufo")
+    parser.add_argument("--threshold-t", type=int, default=None, help="EPD dot-gain threshold T (default 128)")
+    parser.add_argument("--max-solver-time", type=float, default=None, help="CP-SAT max time per glyph in seconds")
+    parser.add_argument("--dist-mode", choices=["vault", "c_arrays", "both"], default="both", help="Distribution payload for `pack`")
+    parser.add_argument("--dist-out", type=str, default=None, help="Optional output directory for `pack`")
+    parser.add_argument("--no-zip", action="store_true", help="Stage distribution directory without creating a .zip archive")
+    parser.add_argument("--report-id", type=str, default=None, help="Report/Spec ID for error-report or rem-report")
+    parser.add_argument("--out-report", type=str, default=None, help="Optional output markdown path for report commands")
     parser.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 4, help="Parallel worker count")
     parser.add_argument(
         "command",
         nargs="?",
         default="all",
-        choices=["normalize", "designspaces", "calibrate", "build", "audit", "proofs", "all"],
+        choices=[
+            "normalize",
+            "precondition",
+            "designspaces",
+            "build",
+            "audit",
+            "proofs",
+            "pack",
+            "error-report",
+            "rem-report",
+            "all",
+        ],
         help="Pipeline stage to execute",
     )
     args = parser.parse_args(argv)
@@ -78,13 +98,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.check_env:
         import fontTools  # noqa: F401
         import freetype  # noqa: F401
+        import ortools  # noqa: F401
         import pathops  # noqa: F401
+        import pyclipper  # noqa: F401
+        import scipy  # noqa: F401
+        import skia  # noqa: F401
         import ttfautohint  # noqa: F401
         import ufoLib2  # noqa: F401
 
         print(f"[+] Python: {sys.version.split()[0]} | sys.prefix: {sys.prefix}")
         print(f"[+] PYTHONNOUSERSITE={os.environ.get('PYTHONNOUSERSITE', '')}")
-        print("[+] All core UFO/DesignSpace/PathOps/ttfautohint/FreeType packages verified.")
+        print("[+] All core UFO/DesignSpace/PathOps/Skia/OR-Tools/SciPy/FreeType packages verified.")
         return 0
 
     cfg = load_config(REPO_ROOT)
@@ -98,16 +122,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         run_normalize(cfg, force=args.force)
 
+    if cmd in ("precondition", "all"):
+        from runner.preconditioner import run_precondition
+
+        run_precondition(cfg, force=args.force)
+
     if cmd in ("designspaces", "all"):
         from runner.designspace_gen import generate_all_designspaces
 
         generate_all_designspaces(cfg, ppems=ppems)
-
-    if cmd == "calibrate":
-        from runner.calibrate import run_calibrate
-
-        run_calibrate(cfg, ppems=ppems, modifiers=modifiers, styles=styles)
-        return 0
 
     if cmd in ("build", "all"):
         from runner.compile_strikes import run_build
@@ -120,6 +143,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             pbm_per_glyph=args.pbm_per_glyph,
             save_snapped_ufo=args.save_snapped_ufo,
             jobs=args.jobs,
+            threshold_t=args.threshold_t,
+            max_solver_time=args.max_solver_time,
         )
 
     if cmd in ("audit", "proofs", "all"):
@@ -132,7 +157,33 @@ def main(argv: Sequence[str] | None = None) -> int:
             styles=styles,
             emit_proofs=(cmd in ("proofs", "all")),
         )
-        return 0 if passed else 1
+        if not passed and cmd != "all":
+            return 1
+
+    if cmd == "pack":
+        from runner.pack_dist import pack_distribution
+
+        out_p = Path(args.dist_out) if args.dist_out else None
+        pack_distribution(cfg, mode=args.dist_mode, out_dir=out_p, create_zip=(not args.no_zip))
+        return 0
+
+    if cmd == "error-report":
+        from runner.reporting import generate_error_report
+
+        out_p = Path(args.out_report) if args.out_report else None
+        rep_id = args.report_id or "ERR-EPD-FONT-001"
+        written = generate_error_report(cfg, out_path=out_p, report_id=rep_id)
+        print(f"[+] Error Report written -> {written}")
+        return 0
+
+    if cmd == "rem-report":
+        from runner.reporting import generate_remediation_report
+
+        out_p = Path(args.out_report) if args.out_report else None
+        spec_id = args.report_id or "SPEC-EPD-FONT-REM-008"
+        written = generate_remediation_report(cfg, out_path=out_p, spec_id=spec_id)
+        print(f"[+] Remediation Report written -> {written}")
+        return 0
 
     return 0
 

@@ -4,10 +4,10 @@
   <unicode hex="225C"/>
   <outline>
     <contour>
-      <point x="276" y="584" type="line"/>
-      <point x="324" y="584" type="line"/>
-      <point x="447" y="272" type="line"/>
-      <point x="154" y="272" type="line"/>
+      <point x="276" y="613" type="line"/>
+      <point x="324" y="613" type="line"/>
+      <point x="447" y="301" type="line"/>
+      <point x="154" y="301" type="line"/>
     </contour>
     <contour>
       <point x="51" y="25" type="line"/>

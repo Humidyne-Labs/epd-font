@@ -351,11 +351,11 @@
   <instances>
     <instance name="epd_sans_normal_20px" familyname="EPD Sans" stylename="normal 20px">
       <location>
-        <dimension name="Weight" xvalue="430"/>
+        <dimension name="Weight" xvalue="425"/>
         <dimension name="Width" xvalue="100"/>
         <dimension name="Optical Size" xvalue="20"/>
-        <dimension name="Counter Transparency" xvalue="480"/>
-        <dimension name="Horizontal Bar Thickness" xvalue="76"/>
+        <dimension name="Counter Transparency" xvalue="495"/>
+        <dimension name="Horizontal Bar Thickness" xvalue="64"/>
         <dimension name="Vertical Stem Thickness" xvalue="102"/>
         <dimension name="Italic" xvalue="0"/>
         <dimension name="Monospace" xvalue="0"/>
@@ -380,11 +380,11 @@
     </instance>
     <instance name="epd_sans_italic_20px" familyname="EPD Sans" stylename="italic 20px">
       <location>
-        <dimension name="Weight" xvalue="430"/>
+        <dimension name="Weight" xvalue="425"/>
         <dimension name="Width" xvalue="100"/>
         <dimension name="Optical Size" xvalue="20"/>
-        <dimension name="Counter Transparency" xvalue="480"/>
-        <dimension name="Horizontal Bar Thickness" xvalue="76"/>
+        <dimension name="Counter Transparency" xvalue="495"/>
+        <dimension name="Horizontal Bar Thickness" xvalue="64"/>
         <dimension name="Vertical Stem Thickness" xvalue="102"/>
         <dimension name="Italic" xvalue="1"/>
         <dimension name="Monospace" xvalue="0"/>
@@ -409,12 +409,12 @@
     </instance>
     <instance name="epd_sans_bold_20px" familyname="EPD Sans" stylename="bold 20px">
       <location>
-        <dimension name="Weight" xvalue="755"/>
+        <dimension name="Weight" xvalue="695"/>
         <dimension name="Width" xvalue="100"/>
         <dimension name="Optical Size" xvalue="20"/>
-        <dimension name="Counter Transparency" xvalue="530"/>
-        <dimension name="Horizontal Bar Thickness" xvalue="76"/>
-        <dimension name="Vertical Stem Thickness" xvalue="136"/>
+        <dimension name="Counter Transparency" xvalue="540"/>
+        <dimension name="Horizontal Bar Thickness" xvalue="67"/>
+        <dimension name="Vertical Stem Thickness" xvalue="130"/>
         <dimension name="Italic" xvalue="0"/>
         <dimension name="Monospace" xvalue="0"/>
       </location>
@@ -438,12 +438,12 @@
     </instance>
     <instance name="epd_sans_bold-italic_20px" familyname="EPD Sans" stylename="bold-italic 20px">
       <location>
-        <dimension name="Weight" xvalue="755"/>
+        <dimension name="Weight" xvalue="690"/>
         <dimension name="Width" xvalue="100"/>
         <dimension name="Optical Size" xvalue="20"/>
-        <dimension name="Counter Transparency" xvalue="530"/>
-        <dimension name="Horizontal Bar Thickness" xvalue="76"/>
-        <dimension name="Vertical Stem Thickness" xvalue="136"/>
+        <dimension name="Counter Transparency" xvalue="535"/>
+        <dimension name="Horizontal Bar Thickness" xvalue="67"/>
+        <dimension name="Vertical Stem Thickness" xvalue="130"/>
         <dimension name="Italic" xvalue="1"/>
         <dimension name="Monospace" xvalue="0"/>
       </location>
@@ -467,11 +467,11 @@
     </instance>
     <instance name="epd_condensed_normal_20px" familyname="EPD Condensed" stylename="normal 20px">
       <location>
-        <dimension name="Weight" xvalue="430"/>
+        <dimension name="Weight" xvalue="425"/>
         <dimension name="Width" xvalue="80"/>
         <dimension name="Optical Size" xvalue="20"/>
-        <dimension name="Counter Transparency" xvalue="480"/>
-        <dimension name="Horizontal Bar Thickness" xvalue="76"/>
+        <dimension name="Counter Transparency" xvalue="495"/>
+        <dimension name="Horizontal Bar Thickness" xvalue="64"/>
         <dimension name="Vertical Stem Thickness" xvalue="102"/>
         <dimension name="Italic" xvalue="0"/>
         <dimension name="Monospace" xvalue="0"/>
@@ -496,11 +496,11 @@
     </instance>
     <instance name="epd_condensed_italic_20px" familyname="EPD Condensed" stylename="italic 20px">
       <location>
-        <dimension name="Weight" xvalue="430"/>
+        <dimension name="Weight" xvalue="425"/>
         <dimension name="Width" xvalue="80"/>
         <dimension name="Optical Size" xvalue="20"/>
-        <dimension name="Counter Transparency" xvalue="480"/>
-        <dimension name="Horizontal Bar Thickness" xvalue="76"/>
+        <dimension name="Counter Transparency" xvalue="495"/>
+        <dimension name="Horizontal Bar Thickness" xvalue="64"/>
         <dimension name="Vertical Stem Thickness" xvalue="102"/>
         <dimension name="Italic" xvalue="1"/>
         <dimension name="Monospace" xvalue="0"/>
@@ -525,12 +525,12 @@
     </instance>
     <instance name="epd_condensed_bold_20px" familyname="EPD Condensed" stylename="bold 20px">
       <location>
-        <dimension name="Weight" xvalue="755"/>
+        <dimension name="Weight" xvalue="695"/>
         <dimension name="Width" xvalue="80"/>
         <dimension name="Optical Size" xvalue="20"/>
-        <dimension name="Counter Transparency" xvalue="530"/>
-        <dimension name="Horizontal Bar Thickness" xvalue="76"/>
-        <dimension name="Vertical Stem Thickness" xvalue="134"/>
+        <dimension name="Counter Transparency" xvalue="540"/>
+        <dimension name="Horizontal Bar Thickness" xvalue="67"/>
+        <dimension name="Vertical Stem Thickness" xvalue="128"/>
         <dimension name="Italic" xvalue="0"/>
         <dimension name="Monospace" xvalue="0"/>
       </location>
@@ -554,12 +554,12 @@
     </instance>
     <instance name="epd_condensed_bold-italic_20px" familyname="EPD Condensed" stylename="bold-italic 20px">
       <location>
-        <dimension name="Weight" xvalue="755"/>
+        <dimension name="Weight" xvalue="690"/>
         <dimension name="Width" xvalue="80"/>
         <dimension name="Optical Size" xvalue="20"/>
-        <dimension name="Counter Transparency" xvalue="530"/>
-        <dimension name="Horizontal Bar Thickness" xvalue="76"/>
-        <dimension name="Vertical Stem Thickness" xvalue="134"/>
+        <dimension name="Counter Transparency" xvalue="535"/>
+        <dimension name="Horizontal Bar Thickness" xvalue="67"/>
+        <dimension name="Vertical Stem Thickness" xvalue="128"/>
         <dimension name="Italic" xvalue="1"/>
         <dimension name="Monospace" xvalue="0"/>
       </location>
@@ -583,7 +583,7 @@
     </instance>
     <instance name="epd_mono_normal_20px" familyname="EPD Mono" stylename="normal 20px">
       <location>
-        <dimension name="Weight" xvalue="560"/>
+        <dimension name="Weight" xvalue="460"/>
         <dimension name="Width" xvalue="100"/>
         <dimension name="Optical Size" xvalue="20"/>
         <dimension name="Counter Transparency" xvalue="468"/>
@@ -612,7 +612,7 @@
     </instance>
     <instance name="epd_mono_italic_20px" familyname="EPD Mono" stylename="italic 20px">
       <location>
-        <dimension name="Weight" xvalue="560"/>
+        <dimension name="Weight" xvalue="465"/>
         <dimension name="Width" xvalue="100"/>
         <dimension name="Optical Size" xvalue="20"/>
         <dimension name="Counter Transparency" xvalue="468"/>
@@ -641,7 +641,7 @@
     </instance>
     <instance name="epd_mono_bold_20px" familyname="EPD Mono" stylename="bold 20px">
       <location>
-        <dimension name="Weight" xvalue="790"/>
+        <dimension name="Weight" xvalue="740"/>
         <dimension name="Width" xvalue="100"/>
         <dimension name="Optical Size" xvalue="20"/>
         <dimension name="Counter Transparency" xvalue="468"/>
@@ -670,7 +670,7 @@
     </instance>
     <instance name="epd_mono_bold-italic_20px" familyname="EPD Mono" stylename="bold-italic 20px">
       <location>
-        <dimension name="Weight" xvalue="790"/>
+        <dimension name="Weight" xvalue="740"/>
         <dimension name="Width" xvalue="100"/>
         <dimension name="Optical Size" xvalue="20"/>
         <dimension name="Counter Transparency" xvalue="468"/>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -67,17 +68,26 @@ class ProjectConfig:
         raw = self.project["project"].get("terminus_ppem_range", [12, *self.ppem_range])
         return [int(x) for x in raw]
 
+    def _excluded_codepoints(self) -> set[int]:
+        scope_path = self.repo_root / "config" / "unicode_scope.json"
+        if not scope_path.is_file():
+            return set()
+        data = json.loads(scope_path.read_text(encoding="utf-8"))
+        return set(parse_range_list(data.get("excluded_ranges", [])))
+
     def mandatory_codepoints(self) -> list[int]:
-        """Return sorted list of all mandatory codepoints from config/donors.yaml."""
+        """Return sorted list of all mandatory codepoints from config/donors.yaml minus curated exclusions."""
+        excl = self._excluded_codepoints()
         cps: set[int] = set()
         for blk in self.donors.get("unicode_blocks", {}).values():
             cps.update(parse_range_list(blk.get("ranges", [])))
-        return sorted(cps)
+        return sorted(cps - excl)
 
     def block_codepoints(self) -> dict[str, list[int]]:
         """Return mapping of block_name -> sorted codepoints."""
+        excl = self._excluded_codepoints()
         return {
-            name: parse_range_list(blk.get("ranges", []))
+            name: sorted(set(parse_range_list(blk.get("ranges", []))) - excl)
             for name, blk in self.donors.get("unicode_blocks", {}).items()
         }
 

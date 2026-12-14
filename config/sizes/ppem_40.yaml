@@ -67,7 +67,7 @@ instances:
     target_hbar_px: 3
     axes:
       wght: 410
-      wdth: 78
+      wdth: 80
       opsz: 40
       XTRA: 475
       YOPQ: 75
@@ -81,7 +81,7 @@ instances:
     target_hbar_px: 3
     axes:
       wght: 410
-      wdth: 78
+      wdth: 80
       opsz: 40
       XTRA: 475
       YOPQ: 75

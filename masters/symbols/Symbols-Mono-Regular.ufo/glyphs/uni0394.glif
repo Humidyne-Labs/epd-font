@@ -4,15 +4,15 @@
   <unicode hex="0394"/>
   <outline>
     <contour>
-      <point x="576" y="0" type="line"/>
-      <point x="24" y="0" type="line"/>
-      <point x="242" y="711" type="line"/>
-      <point x="358" y="711" type="line"/>
+      <point x="576.0" y="0.0" type="line"/>
+      <point x="358.0" y="711.0" type="line"/>
+      <point x="242.0" y="711.0" type="line"/>
+      <point x="24.0" y="0.0" type="line"/>
     </contour>
     <contour>
-      <point x="453" y="81" type="line"/>
-      <point x="300" y="626" type="line"/>
-      <point x="147" y="81" type="line"/>
+      <point x="453.0" y="81.0" type="line"/>
+      <point x="147.0" y="81.0" type="line"/>
+      <point x="300.0" y="626.0" type="line"/>
     </contour>
   </outline>
 </glyph>

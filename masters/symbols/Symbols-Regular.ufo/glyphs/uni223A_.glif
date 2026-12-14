@@ -4,34 +4,34 @@
   <unicode hex="223A"/>
   <outline>
     <contour>
-      <point x="102" y="303" type="line"/>
-      <point x="707" y="303" type="line"/>
-      <point x="707" y="223" type="line"/>
-      <point x="102" y="223" type="line"/>
+      <point x="102.0" y="320.0" type="line"/>
+      <point x="102.0" y="240.0" type="line"/>
+      <point x="707.0" y="240.0" type="line"/>
+      <point x="707.0" y="320.0" type="line"/>
     </contour>
     <contour>
-      <point x="607" y="155" type="line"/>
-      <point x="707" y="155" type="line"/>
-      <point x="707" y="35" type="line"/>
-      <point x="607" y="35" type="line"/>
+      <point x="607.0" y="155.0" type="line"/>
+      <point x="607.0" y="35.0" type="line"/>
+      <point x="707.0" y="35.0" type="line"/>
+      <point x="707.0" y="155.0" type="line"/>
     </contour>
     <contour>
-      <point x="102" y="493" type="line"/>
-      <point x="202" y="493" type="line"/>
-      <point x="202" y="373" type="line"/>
-      <point x="102" y="373" type="line"/>
+      <point x="102.0" y="525.0" type="line"/>
+      <point x="102.0" y="405.0" type="line"/>
+      <point x="202.0" y="405.0" type="line"/>
+      <point x="202.0" y="525.0" type="line"/>
     </contour>
     <contour>
-      <point x="102" y="155" type="line"/>
-      <point x="201" y="155" type="line"/>
-      <point x="201" y="35" type="line"/>
-      <point x="102" y="35" type="line"/>
+      <point x="102.0" y="155.0" type="line"/>
+      <point x="102.0" y="35.0" type="line"/>
+      <point x="201.0" y="35.0" type="line"/>
+      <point x="201.0" y="155.0" type="line"/>
     </contour>
     <contour>
-      <point x="608" y="493" type="line"/>
-      <point x="707" y="493" type="line"/>
-      <point x="707" y="373" type="line"/>
-      <point x="608" y="373" type="line"/>
+      <point x="608.0" y="525.0" type="line"/>
+      <point x="608.0" y="405.0" type="line"/>
+      <point x="707.0" y="405.0" type="line"/>
+      <point x="707.0" y="525.0" type="line"/>
     </contour>
   </outline>
 </glyph>

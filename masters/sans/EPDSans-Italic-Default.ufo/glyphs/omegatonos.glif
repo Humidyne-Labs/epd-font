@@ -46,10 +46,10 @@
       <point x="289" y="-21"/>
     </contour>
     <contour>
-      <point x="573" y="765" type="line"/>
-      <point x="667" y="765" type="line"/>
-      <point x="478" y="588" type="line"/>
-      <point x="406" y="588" type="line"/>
+      <point x="573" y="783" type="line"/>
+      <point x="667" y="783" type="line"/>
+      <point x="478" y="606" type="line"/>
+      <point x="406" y="606" type="line"/>
     </contour>
   </outline>
 </glyph>

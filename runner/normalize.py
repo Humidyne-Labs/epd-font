@@ -537,12 +537,11 @@ def run_normalize(cfg: ProjectConfig, force: bool = False) -> None:
 
     print("[*] Stage 0.1: Building harmonized UFO 3 symbol masters (DejaVu + STIX Two)...")
     sym_masters = _build_symbol_masters(cfg, masters_dir)
-    ensure_bold_symbol_separation(masters_dir)
     print(f"    -> Wrote {len(sym_masters)} symbol masters in masters/symbols/")
 
     print("[*] Stage 0.2: Building orthogonal UFO 3 proportional/condensed masters (Roboto Flex)...")
     _build_sans_masters(cfg, masters_dir, sym_masters)
-    print("    -> Wrote 18 sans masters in masters/sans/")
+    print("    -> Wrote 22 sans masters in masters/sans/")
 
     print("[*] Stage 0.3: Building orthogonal UFO 3 monospace masters (Recursive MONO=1)...")
     _build_mono_masters(cfg, masters_dir, sym_masters)

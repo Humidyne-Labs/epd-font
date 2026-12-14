@@ -4,10 +4,10 @@
   <unicode hex="00AD"/>
   <outline>
     <contour>
-      <point x="59" y="303" type="line"/>
-      <point x="313" y="303" type="line"/>
-      <point x="298" y="226" type="line"/>
-      <point x="43" y="226" type="line"/>
+      <point x="59.0" y="303.0" type="line"/>
+      <point x="43.0" y="226.0" type="line"/>
+      <point x="298.0" y="226.0" type="line"/>
+      <point x="313.0" y="303.0" type="line"/>
     </contour>
   </outline>
 </glyph>

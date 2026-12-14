@@ -4,34 +4,34 @@
   <unicode hex="223A"/>
   <outline>
     <contour>
-      <point x="51" y="303" type="line"/>
-      <point x="549" y="303" type="line"/>
-      <point x="549" y="223" type="line"/>
-      <point x="51" y="223" type="line"/>
+      <point x="51.0" y="332.0" type="line"/>
+      <point x="51.0" y="252.0" type="line"/>
+      <point x="549.0" y="252.0" type="line"/>
+      <point x="549.0" y="332.0" type="line"/>
     </contour>
     <contour>
-      <point x="432" y="167" type="line"/>
-      <point x="551" y="167" type="line"/>
-      <point x="551" y="23" type="line"/>
-      <point x="432" y="23" type="line"/>
+      <point x="432.0" y="167.0" type="line"/>
+      <point x="432.0" y="23.0" type="line"/>
+      <point x="551.0" y="23.0" type="line"/>
+      <point x="551.0" y="167.0" type="line"/>
     </contour>
     <contour>
-      <point x="51" y="505" type="line"/>
-      <point x="170" y="505" type="line"/>
-      <point x="170" y="361" type="line"/>
-      <point x="51" y="361" type="line"/>
+      <point x="51.0" y="561.0" type="line"/>
+      <point x="51.0" y="417.0" type="line"/>
+      <point x="170.0" y="417.0" type="line"/>
+      <point x="170.0" y="561.0" type="line"/>
     </contour>
     <contour>
-      <point x="430" y="505" type="line"/>
-      <point x="549" y="505" type="line"/>
-      <point x="549" y="361" type="line"/>
-      <point x="430" y="361" type="line"/>
+      <point x="430.0" y="561.0" type="line"/>
+      <point x="430.0" y="417.0" type="line"/>
+      <point x="549.0" y="417.0" type="line"/>
+      <point x="549.0" y="561.0" type="line"/>
     </contour>
     <contour>
-      <point x="51" y="167" type="line"/>
-      <point x="169" y="167" type="line"/>
-      <point x="169" y="23" type="line"/>
-      <point x="51" y="23" type="line"/>
+      <point x="51.0" y="167.0" type="line"/>
+      <point x="51.0" y="23.0" type="line"/>
+      <point x="169.0" y="23.0" type="line"/>
+      <point x="169.0" y="167.0" type="line"/>
     </contour>
   </outline>
 </glyph>

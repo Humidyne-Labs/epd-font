@@ -1,0 +1,9 @@
+{
+  "schema_version": "3.0.0",
+  "spec_id": "SPEC-EPD-FONT-PRE-001",
+  "total_ufos": 44,
+  "total_glyphs": 3968,
+  "passed_glyphs": 3968,
+  "failed_glyphs": 0,
+  "failures": []
+}

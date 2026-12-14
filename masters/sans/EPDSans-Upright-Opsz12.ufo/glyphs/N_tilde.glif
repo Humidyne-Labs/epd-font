@@ -42,56 +42,56 @@
       <point x="83" y="711" type="line"/>
     </contour>
     <contour>
-      <point x="160" y="846" type="curve"/>
-      <point x="197" y="803" type="line"/>
-      <point x="203" y="813"/>
-      <point x="215" y="825"/>
-      <point x="231" y="838" type="curve" smooth="yes"/>
-      <point x="247" y="851"/>
-      <point x="264" y="858"/>
-      <point x="282" y="858" type="curve" smooth="yes"/>
-      <point x="293" y="858"/>
-      <point x="305" y="854"/>
-      <point x="319" y="848" type="curve" smooth="yes"/>
-      <point x="332" y="842"/>
-      <point x="345" y="835"/>
-      <point x="357" y="826" type="curve"/>
-      <point x="368" y="819"/>
-      <point x="382" y="811"/>
-      <point x="400" y="803" type="curve" smooth="yes"/>
-      <point x="417" y="795"/>
-      <point x="435" y="791"/>
-      <point x="452" y="791" type="curve" smooth="yes"/>
-      <point x="473" y="791"/>
-      <point x="495" y="798"/>
-      <point x="518" y="813" type="curve" smooth="yes"/>
-      <point x="541" y="828"/>
-      <point x="560" y="849"/>
-      <point x="574" y="876" type="curve"/>
-      <point x="540" y="918" type="line"/>
-      <point x="531" y="905"/>
-      <point x="520" y="894"/>
-      <point x="506" y="885" type="curve" smooth="yes"/>
-      <point x="492" y="875"/>
-      <point x="477" y="870"/>
-      <point x="462" y="870" type="curve" smooth="yes"/>
-      <point x="446" y="870"/>
-      <point x="430" y="875"/>
-      <point x="414" y="884" type="curve" smooth="yes"/>
-      <point x="398" y="894"/>
-      <point x="385" y="901"/>
-      <point x="375" y="907" type="curve"/>
-      <point x="362" y="916"/>
-      <point x="348" y="924"/>
-      <point x="334" y="929" type="curve" smooth="yes"/>
-      <point x="321" y="934"/>
-      <point x="306" y="936"/>
-      <point x="291" y="936" type="curve" smooth="yes"/>
-      <point x="266" y="936"/>
-      <point x="240" y="927"/>
-      <point x="215" y="908" type="curve" smooth="yes"/>
-      <point x="190" y="889"/>
-      <point x="172" y="869"/>
+      <point x="160" y="851" type="curve"/>
+      <point x="197" y="808" type="line"/>
+      <point x="203" y="818"/>
+      <point x="215" y="830"/>
+      <point x="231" y="843" type="curve" smooth="yes"/>
+      <point x="247" y="856"/>
+      <point x="264" y="863"/>
+      <point x="282" y="863" type="curve" smooth="yes"/>
+      <point x="293" y="863"/>
+      <point x="305" y="859"/>
+      <point x="319" y="853" type="curve" smooth="yes"/>
+      <point x="332" y="847"/>
+      <point x="345" y="840"/>
+      <point x="357" y="831" type="curve"/>
+      <point x="368" y="824"/>
+      <point x="382" y="816"/>
+      <point x="400" y="808" type="curve" smooth="yes"/>
+      <point x="417" y="800"/>
+      <point x="435" y="796"/>
+      <point x="452" y="796" type="curve" smooth="yes"/>
+      <point x="473" y="796"/>
+      <point x="495" y="803"/>
+      <point x="518" y="818" type="curve" smooth="yes"/>
+      <point x="541" y="833"/>
+      <point x="560" y="854"/>
+      <point x="574" y="881" type="curve"/>
+      <point x="540" y="923" type="line"/>
+      <point x="531" y="910"/>
+      <point x="520" y="899"/>
+      <point x="506" y="890" type="curve" smooth="yes"/>
+      <point x="492" y="880"/>
+      <point x="477" y="875"/>
+      <point x="462" y="875" type="curve" smooth="yes"/>
+      <point x="446" y="875"/>
+      <point x="430" y="880"/>
+      <point x="414" y="889" type="curve" smooth="yes"/>
+      <point x="398" y="899"/>
+      <point x="385" y="906"/>
+      <point x="375" y="912" type="curve"/>
+      <point x="362" y="921"/>
+      <point x="348" y="929"/>
+      <point x="334" y="934" type="curve" smooth="yes"/>
+      <point x="321" y="939"/>
+      <point x="306" y="941"/>
+      <point x="291" y="941" type="curve" smooth="yes"/>
+      <point x="266" y="941"/>
+      <point x="240" y="932"/>
+      <point x="215" y="913" type="curve" smooth="yes"/>
+      <point x="190" y="894"/>
+      <point x="172" y="874"/>
     </contour>
   </outline>
 </glyph>

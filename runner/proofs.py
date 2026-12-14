@@ -268,7 +268,7 @@ def render_multifont_showcase(
     term_n12 = get_s("humid1_font_terminus_normal_12")
     fa14 = get_s("humid1_icon_fa7_solid_14")
     if term_b12:
-        _draw_text_with_fallback(canvas, 8, 4, "H1OS // EPD-FONT v2.1  [12px TERMINUS FLOOR]", term_b12, invert=True)
+        _draw_text_with_fallback(canvas, 8, 4, "H1OS // EPD-FONT v3.0  [12px TERMINUS FLOOR]", term_b12, invert=True)
     if term_n12:
         _draw_text_with_fallback(canvas, 342, 4, "\uf1eb 20:41 UTC  \uf240 98%", term_n12, fa14, invert=True)
 

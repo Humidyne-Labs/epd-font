@@ -60,56 +60,56 @@
       <point x="115" y="250"/>
     </contour>
     <contour>
-      <point x="122" y="835" type="curve"/>
-      <point x="149" y="806" type="line"/>
-      <point x="159" y="815"/>
-      <point x="173" y="824"/>
-      <point x="190" y="833" type="curve" smooth="yes"/>
-      <point x="208" y="842"/>
-      <point x="225" y="847"/>
-      <point x="242" y="847" type="curve" smooth="yes"/>
-      <point x="253" y="847"/>
-      <point x="265" y="844"/>
-      <point x="279" y="837" type="curve" smooth="yes"/>
-      <point x="292" y="831"/>
-      <point x="305" y="824"/>
-      <point x="317" y="816" type="curve" smooth="yes"/>
-      <point x="327" y="809"/>
-      <point x="341" y="801"/>
-      <point x="358" y="793" type="curve" smooth="yes"/>
-      <point x="376" y="785"/>
-      <point x="393" y="781"/>
-      <point x="410" y="781" type="curve" smooth="yes"/>
-      <point x="431" y="781"/>
-      <point x="452" y="788"/>
-      <point x="475" y="803" type="curve" smooth="yes"/>
-      <point x="498" y="817"/>
-      <point x="516" y="838"/>
-      <point x="530" y="865" type="curve"/>
-      <point x="505" y="896" type="line"/>
-      <point x="493" y="884"/>
-      <point x="480" y="876"/>
-      <point x="465" y="869" type="curve"/>
-      <point x="450" y="863"/>
-      <point x="435" y="859"/>
-      <point x="420" y="859" type="curve" smooth="yes"/>
-      <point x="404" y="859"/>
-      <point x="389" y="864"/>
-      <point x="373" y="873" type="curve" smooth="yes"/>
-      <point x="357" y="882"/>
-      <point x="344" y="890"/>
-      <point x="335" y="896" type="curve" smooth="yes"/>
-      <point x="321" y="905"/>
-      <point x="308" y="912"/>
-      <point x="294" y="917" type="curve" smooth="yes"/>
-      <point x="281" y="921"/>
-      <point x="267" y="924"/>
-      <point x="252" y="924" type="curve" smooth="yes"/>
-      <point x="227" y="924"/>
-      <point x="202" y="915"/>
-      <point x="177" y="896" type="curve" smooth="yes"/>
-      <point x="153" y="878"/>
-      <point x="134" y="857"/>
+      <point x="122" y="865" type="curve"/>
+      <point x="149" y="836" type="line"/>
+      <point x="159" y="845"/>
+      <point x="173" y="854"/>
+      <point x="190" y="863" type="curve" smooth="yes"/>
+      <point x="208" y="872"/>
+      <point x="225" y="877"/>
+      <point x="242" y="877" type="curve" smooth="yes"/>
+      <point x="253" y="877"/>
+      <point x="265" y="874"/>
+      <point x="279" y="867" type="curve" smooth="yes"/>
+      <point x="292" y="861"/>
+      <point x="305" y="854"/>
+      <point x="317" y="846" type="curve" smooth="yes"/>
+      <point x="327" y="839"/>
+      <point x="341" y="831"/>
+      <point x="358" y="823" type="curve" smooth="yes"/>
+      <point x="376" y="815"/>
+      <point x="393" y="811"/>
+      <point x="410" y="811" type="curve" smooth="yes"/>
+      <point x="431" y="811"/>
+      <point x="452" y="818"/>
+      <point x="475" y="833" type="curve" smooth="yes"/>
+      <point x="498" y="847"/>
+      <point x="516" y="868"/>
+      <point x="530" y="895" type="curve"/>
+      <point x="505" y="926" type="line"/>
+      <point x="493" y="914"/>
+      <point x="480" y="906"/>
+      <point x="465" y="899" type="curve"/>
+      <point x="450" y="893"/>
+      <point x="435" y="889"/>
+      <point x="420" y="889" type="curve" smooth="yes"/>
+      <point x="404" y="889"/>
+      <point x="389" y="894"/>
+      <point x="373" y="903" type="curve" smooth="yes"/>
+      <point x="357" y="912"/>
+      <point x="344" y="920"/>
+      <point x="335" y="926" type="curve" smooth="yes"/>
+      <point x="321" y="935"/>
+      <point x="308" y="942"/>
+      <point x="294" y="947" type="curve" smooth="yes"/>
+      <point x="281" y="951"/>
+      <point x="267" y="954"/>
+      <point x="252" y="954" type="curve" smooth="yes"/>
+      <point x="227" y="954"/>
+      <point x="202" y="945"/>
+      <point x="177" y="926" type="curve" smooth="yes"/>
+      <point x="153" y="908"/>
+      <point x="134" y="887"/>
     </contour>
   </outline>
 </glyph>

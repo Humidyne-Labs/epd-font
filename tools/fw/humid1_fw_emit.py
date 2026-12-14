@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-humid1_fw_emit.py (v1.0.23)
+humid1_fw_emit.py (v3.0.0)
 ===========================
 A 1-bit EPD font generator and asset pipeline for embedded displays.
 Repository : https://github.com/Humidyne-Labs/epd-font
@@ -94,10 +94,14 @@ def resolve_charset_allowed_filter(
 ) -> Tuple[Set[int], Set[str], bool]:
     cps: Set[int] = set()
     names_low: Set[str] = set()
-    allow_all = cs_entry.get("scope", "").lower() == "all"
+    allow_all = (cs_entry.get("all") is True) or (str(cs_entry.get("scope", "")).lower() == "all")
 
     if "ranges" in cs_entry and cs_entry["ranges"]:
-        cps.update(parse_unicode_range_spec(str(cs_entry["ranges"])))
+        raw_ranges = cs_entry["ranges"]
+        if isinstance(raw_ranges, list):
+            cps.update(parse_unicode_range_spec(",".join(str(x) for x in raw_ranges)))
+        else:
+            cps.update(parse_unicode_range_spec(str(raw_ranges)))
 
     vendor = cs_entry.get("vendor", default_vendor)
     by_name_map = icon_registry.get("by_name", {}).get(vendor, {})
@@ -598,7 +602,7 @@ def generate_scheme_headers(
     semantic_roles = branding.get("semantic_roles", {})
     emitted_set = set(emitted_symbols)
 
-    def pick_sym(preferred: str, fallback: str = "humid1_font_plex_sans_normal_14") -> str:
+    def pick_sym(preferred: str, fallback: str = "humid1_font_epd_sans_normal_14") -> str:
         for cand in (
             preferred,
             f"humid1_font_{preferred}",
@@ -797,6 +801,36 @@ def generate_scheme_headers(
             old_h.unlink()
 
 
+
+def _resolve_vault_symbol(fam: str, style: str, sz: int, vault_strikes: Dict[str, dict]) -> str:
+    """Resolve a strike symbol in `vault_strikes`, preferring v3 `humid1_font_epd_*` naming."""
+    fam_norm = "condensed" if fam == "cond" else fam
+    style_variants = [style]
+    if "-" in style:
+        style_variants.append(style.replace("-", "_"))
+    elif "_" in style:
+        style_variants.append(style.replace("_", "-"))
+
+    candidates: List[str] = []
+    for st in style_variants:
+        if fam_norm in ("sans", "condensed", "mono", "serif", "math"):
+            candidates.append(f"humid1_font_epd_{fam_norm}_{st}_{sz}")
+            candidates.append(f"humid1_font_plex_{fam}_{st}_{sz}")
+            candidates.append(f"humid1_font_{fam_norm}_{st}_{sz}")
+        elif fam_norm == "terminus":
+            candidates.append(f"humid1_font_terminus_{st}_{sz}")
+        elif fam_norm.startswith("icon_"):
+            candidates.append(f"humid1_{fam_norm}_{st}_{sz}")
+        else:
+            candidates.append(f"humid1_font_epd_{fam_norm}_{st}_{sz}")
+            candidates.append(f"humid1_font_{fam_norm}_{st}_{sz}")
+
+    for cand in candidates:
+        if cand in vault_strikes:
+            return cand
+    return candidates[0]
+
+
 def load_vault(vault_path: Path) -> dict:
     if vault_path.name.endswith(".gz"):
         with gzip.open(vault_path, "rt", encoding="utf-8") as f:
@@ -863,7 +897,7 @@ Examples:
 def main() -> None:
     _install_sigint()
     script_dir = Path(__file__).resolve().parent
-    repo_root = script_dir.parent.parent if script_dir.name == "fonts" else script_dir.parent
+    repo_root = script_dir.parent.parent if script_dir.name in ("fonts", "fw") else script_dir.parent
     parser = build_arg_parser()
     if len(sys.argv) == 1:
         parser.print_help(sys.stderr)
@@ -911,19 +945,7 @@ def main() -> None:
         if "ttf_file" in group and group["ttf_file"]:
             style = Path(group["ttf_file"]).stem.lower().replace("-", "_")
         for sz in group.get("sizes", []):
-            sym = (
-                f"humid1_font_plex_{fam}_{style}_{sz}"
-                if fam in ("sans", "cond", "mono", "serif", "math")
-                else (
-                    f"humid1_font_terminus_{style}_{sz}"
-                    if fam == "terminus"
-                    else (
-                        f"humid1_{fam}_{style}_{sz}"
-                        if fam.startswith("icon_")
-                        else f"humid1_font_{fam}_{style}_{sz}"
-                    )
-                )
-            )
+            sym = _resolve_vault_symbol(fam, style, sz, vault_strikes)
             if sym in vault_strikes:
                 planned_symbols.add(sym)
 
@@ -957,19 +979,7 @@ def main() -> None:
                     allow_all = True
 
         for sz in group.get("sizes", []):
-            sym = (
-                f"humid1_font_plex_{fam}_{style}_{sz}"
-                if fam in ("sans", "cond", "mono", "serif", "math")
-                else (
-                    f"humid1_font_terminus_{style}_{sz}"
-                    if fam == "terminus"
-                    else (
-                        f"humid1_{fam}_{style}_{sz}"
-                        if fam.startswith("icon_")
-                        else f"humid1_font_{fam}_{style}_{sz}"
-                    )
-                )
-            )
+            sym = _resolve_vault_symbol(fam, style, sz, vault_strikes)
             if sym not in vault_strikes:
                 continue
 

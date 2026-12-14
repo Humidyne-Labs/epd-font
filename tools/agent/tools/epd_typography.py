@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-epd_typography.py (v1.0.23) — Canonical Single-Source EPD Font, Icon & Layout Engine
+epd_typography.py (v3.0.0) — Canonical Single-Source EPD Font, Icon & Layout Engine
 =====================================================================================
 Provides unified, zero-dependency Python stdlib typography inspection over:
   1. Pre-rasterized Strike Vaults (`humid1_epd_vault.json.gz`)
@@ -26,7 +26,7 @@ try:
 except ImportError:
     from epd_bdf_pbm_inspector import inspect_bdf, inspect_pbm  # noqa: F401
 
-TOOL_VERSION = "1.0.23"
+TOOL_VERSION = "3.0.0"
 
 # Built-in FontAwesome PUA mappings for LVGL built-in LV_SYMBOL_* macros
 LVGL_SYMBOL_MAP: Dict[str, str] = {
@@ -1031,6 +1031,44 @@ def inventory_fonts(workspace_dir: Optional[str | Path] = None) -> dict:
     }
 
 
+def generate_error_report_tool(
+    workspace_dir: Optional[str | Path] = None,
+    report_id: str = "ERR-EPD-FONT-001",
+    out_path: Optional[str | Path] = None,
+) -> dict:
+    """Callable tool wrapper to generate a formal Issues & Error Matrix Report."""
+    artifacts = discover_artifacts(workspace_dir)
+    ef_root = artifacts["epd_font_root"]
+    from runner.config import load_config
+    from runner.reporting import generate_error_report
+
+    cfg = load_config(ef_root)
+    written = generate_error_report(cfg, out_path=Path(out_path) if out_path else None, report_id=report_id)
+    return {"report_id": report_id, "output_path": str(written)}
+
+
+def generate_remediation_report_tool(
+    workspace_dir: Optional[str | Path] = None,
+    spec_id: str = "SPEC-EPD-FONT-REM-005",
+    err_report_id: str = "ERR-EPD-FONT-001",
+    out_path: Optional[str | Path] = None,
+) -> dict:
+    """Callable tool wrapper to generate a formal Remediation Report & Action Plan."""
+    artifacts = discover_artifacts(workspace_dir)
+    ef_root = artifacts["epd_font_root"]
+    from runner.config import load_config
+    from runner.reporting import generate_remediation_report
+
+    cfg = load_config(ef_root)
+    written = generate_remediation_report(
+        cfg,
+        out_path=Path(out_path) if out_path else None,
+        spec_id=spec_id,
+        err_report_id=err_report_id,
+    )
+    return {"spec_id": spec_id, "err_report_id": err_report_id, "output_path": str(written)}
+
+
 __all__ = [
     "TOOL_VERSION",
     "LVGL_SYMBOL_MAP",
@@ -1041,4 +1079,6 @@ __all__ = [
     "audit_screen_strings",
     "search_icons",
     "inventory_fonts",
+    "generate_error_report_tool",
+    "generate_remediation_report_tool",
 ]

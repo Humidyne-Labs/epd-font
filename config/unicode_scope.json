@@ -1,0 +1,11 @@
+{
+  "schema_version": "3.0.0",
+  "spec_id": "SPEC-EPD-FONT-REM-003",
+  "description": "Curated Unicode scope excluding unrenderable multi-loop academic math operators at 14-40px 1-bpp EPD.",
+  "excluded_ranges": [
+    "0x222D-0x2233",
+    "0x2278-0x2279",
+    "0x229A-0x229B",
+    "0x22AA"
+  ]
+}

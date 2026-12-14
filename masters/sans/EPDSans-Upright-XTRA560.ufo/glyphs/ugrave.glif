@@ -39,10 +39,10 @@
       <point x="67" y="514" type="line"/>
     </contour>
     <contour>
-      <point x="361" y="595" type="line"/>
-      <point x="413" y="634" type="line"/>
-      <point x="290" y="781" type="line"/>
-      <point x="215" y="729" type="line"/>
+      <point x="361" y="599" type="line"/>
+      <point x="413" y="638" type="line"/>
+      <point x="290" y="785" type="line"/>
+      <point x="215" y="733" type="line"/>
     </contour>
   </outline>
 </glyph>

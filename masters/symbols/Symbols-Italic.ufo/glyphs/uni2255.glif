@@ -4,28 +4,28 @@
   <unicode hex="2255"/>
   <outline>
     <contour>
-      <point x="97" y="208" type="line"/>
-      <point x="701" y="208" type="line"/>
-      <point x="701" y="128" type="line"/>
-      <point x="97" y="128" type="line"/>
+      <point x="97.0" y="208.0" type="line"/>
+      <point x="97.0" y="128.0" type="line"/>
+      <point x="701.0" y="128.0" type="line"/>
+      <point x="701.0" y="208.0" type="line"/>
     </contour>
     <contour>
-      <point x="97" y="400" type="line"/>
-      <point x="701" y="400" type="line"/>
-      <point x="701" y="321" type="line"/>
-      <point x="97" y="321" type="line"/>
+      <point x="97.0" y="400.0" type="line"/>
+      <point x="97.0" y="321.0" type="line"/>
+      <point x="701.0" y="321.0" type="line"/>
+      <point x="701.0" y="400.0" type="line"/>
     </contour>
     <contour>
-      <point x="769" y="228" type="line"/>
-      <point x="869" y="228" type="line"/>
-      <point x="869" y="108" type="line"/>
-      <point x="769" y="108" type="line"/>
+      <point x="769.0" y="228.0" type="line"/>
+      <point x="769.0" y="108.0" type="line"/>
+      <point x="869.0" y="108.0" type="line"/>
+      <point x="869.0" y="228.0" type="line"/>
     </contour>
     <contour>
-      <point x="769" y="420" type="line"/>
-      <point x="869" y="420" type="line"/>
-      <point x="869" y="300" type="line"/>
-      <point x="769" y="300" type="line"/>
+      <point x="769.0" y="433.0" type="line"/>
+      <point x="769.0" y="313.0" type="line"/>
+      <point x="869.0" y="313.0" type="line"/>
+      <point x="869.0" y="433.0" type="line"/>
     </contour>
   </outline>
 </glyph>

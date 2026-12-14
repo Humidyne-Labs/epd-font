@@ -15,16 +15,16 @@
       <point x="238" y="219" type="line"/>
     </contour>
     <contour>
-      <point x="245" y="765" type="line"/>
-      <point x="341" y="765" type="line"/>
-      <point x="322" y="669" type="line"/>
-      <point x="226" y="669" type="line"/>
+      <point x="245" y="768" type="line"/>
+      <point x="341" y="768" type="line"/>
+      <point x="322" y="672" type="line"/>
+      <point x="226" y="672" type="line"/>
     </contour>
     <contour>
-      <point x="429" y="765" type="line"/>
-      <point x="524" y="765" type="line"/>
-      <point x="506" y="669" type="line"/>
-      <point x="411" y="669" type="line"/>
+      <point x="429" y="768" type="line"/>
+      <point x="524" y="768" type="line"/>
+      <point x="506" y="672" type="line"/>
+      <point x="411" y="672" type="line"/>
     </contour>
   </outline>
 </glyph>

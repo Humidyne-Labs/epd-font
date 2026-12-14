@@ -4,30 +4,30 @@
   <unicode hex="00A1"/>
   <outline>
     <contour>
-      <point x="309" y="478" type="curve" smooth="yes"/>
-      <point x="314" y="504"/>
-      <point x="308" y="526"/>
-      <point x="293" y="544" type="curve" smooth="yes"/>
-      <point x="278" y="563"/>
-      <point x="253" y="572"/>
-      <point x="218" y="572" type="curve" smooth="yes"/>
-      <point x="182" y="572"/>
-      <point x="154" y="563"/>
-      <point x="132" y="544" type="curve" smooth="yes"/>
-      <point x="110" y="526"/>
-      <point x="96" y="504"/>
-      <point x="92" y="478" type="curve" smooth="yes"/>
-      <point x="87" y="452"/>
-      <point x="93" y="429"/>
-      <point x="108" y="411" type="curve" smooth="yes"/>
-      <point x="124" y="392"/>
-      <point x="149" y="383"/>
-      <point x="184" y="383" type="curve" smooth="yes"/>
-      <point x="219" y="383"/>
-      <point x="248" y="392"/>
-      <point x="270" y="411" type="curve" smooth="yes"/>
-      <point x="291" y="429"/>
-      <point x="305" y="452"/>
+      <point x="309" y="498" type="curve" smooth="yes"/>
+      <point x="314" y="524"/>
+      <point x="308" y="546"/>
+      <point x="293" y="564" type="curve" smooth="yes"/>
+      <point x="278" y="583"/>
+      <point x="253" y="592"/>
+      <point x="218" y="592" type="curve" smooth="yes"/>
+      <point x="182" y="592"/>
+      <point x="154" y="583"/>
+      <point x="132" y="564" type="curve" smooth="yes"/>
+      <point x="110" y="546"/>
+      <point x="96" y="524"/>
+      <point x="92" y="498" type="curve" smooth="yes"/>
+      <point x="87" y="472"/>
+      <point x="93" y="449"/>
+      <point x="108" y="431" type="curve" smooth="yes"/>
+      <point x="124" y="412"/>
+      <point x="149" y="403"/>
+      <point x="184" y="403" type="curve" smooth="yes"/>
+      <point x="219" y="403"/>
+      <point x="248" y="412"/>
+      <point x="270" y="431" type="curve" smooth="yes"/>
+      <point x="291" y="449"/>
+      <point x="305" y="472"/>
     </contour>
     <contour>
       <point x="252" y="318" type="line"/>

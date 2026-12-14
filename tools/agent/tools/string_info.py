@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-string_info.py (v1.0.23) — Agent-First Deterministic String Layout & Screen Audit Tool
+string_info.py (v3.0.0) — Agent-First Deterministic String Layout & Screen Audit Tool
 =======================================================================================
 Thin CLI wrapper over `epd_typography.measure_string_budget()` and
 `epd_typography.audit_screen_strings()`. Validates single labels, two-column

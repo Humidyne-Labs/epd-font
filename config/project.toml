@@ -1,8 +1,8 @@
 [project]
 name = "epd-typography-master"
-version = "2.0.0"
-spec_id = "SPEC-EPD-FONT-001"
-spec_rev = "1.1"
+version = "3.0.0"
+spec_id = "SPEC-EPD-FONT-OPT-002"
+spec_rev = "3.0"
 master_upm = 1000
 ppem_range = [14, 16, 18, 20, 24, 28, 32, 36, 40]
 terminus_ppem_range = [12, 14, 16, 18, 20, 24, 28, 32, 36, 40]
@@ -58,18 +58,31 @@ min_contrast_ratio_ge24 = 1.25
 baseline_drift_tolerance_px = 0
 mono_advance_std_max = 0.0
 
-[hinting.ttfautohint]
-# Spec "strong" maps to ttfautohint strong stem width mode across gray/GDI/DW ("sss")
-stem_width_mode = "sss"
-increase_x_height = 0
-symbol_mode = true
-hinting_range_min = 14
-hinting_range_max = 40
-hinting_limit = 40
-fallback_stem_width = true
-
 [hardware]
 scheme_file = "esp32s3-N8R8-hw_scheme.json"
 dpi = 188.15
 pixel_pitch_um = 135.0
 usable_width_px = 188
+
+[preconditioner]
+target_upm = 1000
+ascender = 780.0
+descender = -220.0
+cap_height = 711.0
+x_height = 528.0
+regular_stem_upm = 88.0
+bold_stem_upm = 132.0
+max_offset_upm = 22.0
+min_hairline_upm = 38.0
+mono_advance_upm = 600
+overshoot_band = 14.0
+slant_tolerance_deg = 0.25
+
+[quantizer]
+threshold_t = 128
+max_time_seconds = 30.0
+random_seed = 42
+phase_steps = 32
+ref_ppem = 64
+lambda_stair = 150
+lambda_sym = 100

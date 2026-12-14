@@ -4,21 +4,21 @@
   <unicode hex="00DD"/>
   <outline>
     <contour>
-      <point x="-2" y="574" type="line"/>
-      <point x="100" y="574" type="line"/>
-      <point x="296" y="284" type="line"/>
-      <point x="489" y="574" type="line"/>
-      <point x="592" y="574" type="line"/>
-      <point x="343" y="205" type="line"/>
-      <point x="343" y="-130" type="line"/>
-      <point x="247" y="-130" type="line"/>
-      <point x="247" y="205" type="line"/>
+      <point x="-2.0" y="574.0" type="line"/>
+      <point x="247.0" y="205.0" type="line"/>
+      <point x="247.0" y="-130.0" type="line"/>
+      <point x="343.0" y="-130.0" type="line"/>
+      <point x="343.0" y="205.0" type="line"/>
+      <point x="592.0" y="574.0" type="line"/>
+      <point x="489.0" y="574.0" type="line"/>
+      <point x="296.0" y="284.0" type="line"/>
+      <point x="100.0" y="574.0" type="line"/>
     </contour>
     <contour>
-      <point x="322" y="765" type="line"/>
-      <point x="409" y="765" type="line"/>
-      <point x="301" y="641" type="line"/>
-      <point x="229" y="641" type="line"/>
+      <point x="322.0" y="783.0" type="line"/>
+      <point x="229.0" y="659.0" type="line"/>
+      <point x="301.0" y="659.0" type="line"/>
+      <point x="409.0" y="783.0" type="line"/>
     </contour>
   </outline>
 </glyph>

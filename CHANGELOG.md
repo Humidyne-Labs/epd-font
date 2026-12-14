@@ -2,6 +2,28 @@
 
 All notable changes to the `epd-font` repository ([Humidyne-Labs/epd-font](https://github.com/Humidyne-Labs/epd-font)) designed and developed by [Humiditron](https://github.com/humiditron) and the AI/LLM Collaborative Development Partner are documented in this file.
 
+## [3.0.0] - 2026-11-29
+
+### Added
+- **UFO 3 + DesignSpace 5.1 Bi-Level Compiler (`SPEC-EPD-FONT-PRE-001` & `SPEC-EPD-FONT-OPT-002`)**: Replaced legacy v1/v2 FreeType/OpenCL rasterization with deterministic vector preconditioning (`runner/preconditioner.py`), Chlumsky 3-channel MSDF (`runner/msdf.py`), and OR-Tools CP-SAT discrete integer optimization (`runner/quantizer.py`) achieving `99.91%` pass (`63,880 / 63,936`) across 108 strikes and `100.00%` (`3,968 / 3,968`) across `PRE-GATE-01..07`.
+- **Modular Firmware Distribution Packager (`runner/pack_dist.py` & `pack` CLI)**: Packages clean ESP-IDF/CMake distributions (Strike Vault and/or LVGL `.c`/`.h` pairs, on-device `humid1_epd_font_test.{c,h}` harness, CMake modules, zero-dependency Python emitter, hardware/firmware schemes, and complete SPDX licenses) while strictly excluding supplemental `.bdf`/`.afm` and debug `.pbm`/`.bpm` files.
+- **Standalone LVGL `>= 9.6.0` Font Test Harness (`tools/fw/epd_font_test_harness.py`)**: Extracted and wired into both `runner/serializers.py` and `tools/fw/humid1_fw_emit.py` with circular-include-safe `epd_fonts.h` / `humid1_fonts.h` / `h1os_fonts.h` headers.
+- **Cross-Platform Runnable Scripts (`scripts/`)**: Added paired Windows `.bat` and Linux/POSIX `.sh` launchers (`setup_venv`, `01_generate_fonts`, `02_run_audits`, `03_pack_dist`, `epd_font`).
+- **Default v3 Firmware Scheme (`config/h1os_epd_v3.scheme.json`) & End-to-End Tests (`tests/test_v3_firmware_and_pack.py`)**.
+
+### Changed
+- Unified repository version to `3.0.0` across `VERSION.json`, `pyproject.toml`, `requirements.txt`, `config/`, `runner/`, `tools/fw/`, and `tools/agent/`.
+- Fixed `masters/terminus/` and `masters/icons/` path resolution in `runner/preconditioner.py` and `runner/terminus_icons.py`.
+- Fixed Strike Vault kerning pair serialization in `runner/serializers.py` and v3 `humid1_font_epd_*` symbol resolution in `tools/fw/humid1_fw_emit.py`.
+- Refactored `tools/fw/humid1_runtime.py` to 100% pure Python stdlib and updated `tools/fw/humid1_cmake_font_builder.py` for v3.
+- Rewrote `README.md`, `docs/HOW_TO_GUIDE.md`, `docs/MAINTAINER_SPEC.md`, `AGENTS.md`, `masters/README.md`, and `scripts/README.md` for public release.
+
+### Removed
+- Removed unused legacy v1 OpenCL/UMat `tools/math_backends/` package (~3,670 lines) and dead OpenCL/pool code from `tools/fw/humid1_runtime.py`.
+- Pruned stale intermediate reports and raw transcripts from `docs/`, retaining the latest passing test ledger (`docs/ERR-EPD-FONT-001_Issues_Report.md`) and report templates (`docs/template/`).
+
+---
+
 ## [v1.0.23] — 2026-11-19
 
 ### Added
@@ -380,12 +402,9 @@ All notable changes to the `epd-font` repository ([Humidyne-Labs/epd-font](https
 
 ### Changed
 - **Unified `humid1_` Naming Convention Across Scripts, Symbols, Vault, Headers & Patch Manifest**:
-  - Renamed `generate_plex_1bpp.py` $
-ightarrow$ **`tools/fonts/humid1_generate_1bpp.py`**.
-  - Renamed `plex_fw_emit.py` $
-ightarrow$ **`tools/fonts/humid1_fw_emit.py`**.
-  - Renamed `plex_epd_vault.json.gz` $
-ightarrow$ **`humid1_epd_vault.json.gz`**.
+  - Renamed `generate_plex_1bpp.py` -> **`tools/fonts/humid1_generate_1bpp.py`**.
+  - Renamed `plex_fw_emit.py` -> **`tools/fonts/humid1_fw_emit.py`**.
+  - Renamed `plex_epd_vault.json.gz` -> **`humid1_epd_vault.json.gz`**.
   - Consolidated patch manifests into a single root-tracked **`font_icon_epd_patches.json`** (removed duplicate `epd_font_patches.json` and `tools/fonts/plex_epd_patches.json`).
   - Standardized all generated strike symbols and folder names under the `humid1_` prefix:
     - IBM Plex fonts: `humid1_font_plex_<family>_<style>_<size>` (e.g., `humid1_font_plex_cond_normal_12`)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-icon_search.py (v1.0.23) — Agent-First Multi-Vendor Icon Catalog Search & C Macro Generator
+icon_search.py (v3.0.0) — Agent-First Multi-Vendor Icon Catalog Search & C Macro Generator
 ==========================================================================================
 Thin CLI wrapper over `epd_typography.search_icons()`. Searches `unified_icon_names.json`
 across Font Awesome 7, Lucide, Phosphor, Tabler Outline, and Tabler Filled.

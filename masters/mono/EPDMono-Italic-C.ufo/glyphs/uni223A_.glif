@@ -4,10 +4,10 @@
   <unicode hex="223A"/>
   <outline>
     <contour>
-      <point x="51" y="303" type="line"/>
-      <point x="549" y="303" type="line"/>
-      <point x="549" y="223" type="line"/>
-      <point x="51" y="223" type="line"/>
+      <point x="51" y="332" type="line"/>
+      <point x="549" y="332" type="line"/>
+      <point x="549" y="252" type="line"/>
+      <point x="51" y="252" type="line"/>
     </contour>
     <contour>
       <point x="432" y="167" type="line"/>
@@ -16,16 +16,16 @@
       <point x="432" y="23" type="line"/>
     </contour>
     <contour>
-      <point x="51" y="505" type="line"/>
-      <point x="170" y="505" type="line"/>
-      <point x="170" y="361" type="line"/>
-      <point x="51" y="361" type="line"/>
+      <point x="51" y="561" type="line"/>
+      <point x="170" y="561" type="line"/>
+      <point x="170" y="417" type="line"/>
+      <point x="51" y="417" type="line"/>
     </contour>
     <contour>
-      <point x="430" y="505" type="line"/>
-      <point x="549" y="505" type="line"/>
-      <point x="549" y="361" type="line"/>
-      <point x="430" y="361" type="line"/>
+      <point x="430" y="561" type="line"/>
+      <point x="549" y="561" type="line"/>
+      <point x="549" y="417" type="line"/>
+      <point x="430" y="417" type="line"/>
     </contour>
     <contour>
       <point x="51" y="167" type="line"/>

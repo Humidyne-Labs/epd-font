@@ -10,119 +10,119 @@ instances:
     target_stem_px: 2
     target_hbar_px: 2
     axes:
-      wght: 445
+      wght: 425
       wdth: 100
       opsz: 18
-      XTRA: 485
-      YOPQ: 74
+      XTRA: 510
+      YOPQ: 62
       ital: 0
       MONO: 0
-      XOPQ: 105
+      XOPQ: 100
   sans_italic:
     modifier: sans
     style: italic
     target_stem_px: 2
     target_hbar_px: 2
     axes:
-      wght: 445
+      wght: 425
       wdth: 100
       opsz: 18
-      XTRA: 485
-      YOPQ: 74
+      XTRA: 510
+      YOPQ: 62
       ital: 1
       MONO: 0
-      XOPQ: 105
+      XOPQ: 100
   sans_bold:
     modifier: sans
     style: bold
     target_stem_px: 3
     target_hbar_px: 2
     axes:
-      wght: 760
+      wght: 685
       wdth: 100
       opsz: 18
-      XTRA: 535
-      YOPQ: 78
+      XTRA: 545
+      YOPQ: 66
       ital: 0
       MONO: 0
-      XOPQ: 140
+      XOPQ: 126
   sans_bold-italic:
     modifier: sans
     style: bold-italic
     target_stem_px: 3
     target_hbar_px: 2
     axes:
-      wght: 760
+      wght: 680
       wdth: 100
       opsz: 18
-      XTRA: 535
-      YOPQ: 78
+      XTRA: 540
+      YOPQ: 66
       ital: 1
       MONO: 0
-      XOPQ: 140
+      XOPQ: 126
   condensed_normal:
     modifier: condensed
     style: normal
     target_stem_px: 2
     target_hbar_px: 2
     axes:
-      wght: 445
+      wght: 425
       wdth: 80
       opsz: 18
-      XTRA: 485
-      YOPQ: 74
+      XTRA: 510
+      YOPQ: 62
       ital: 0
       MONO: 0
-      XOPQ: 105
+      XOPQ: 100
   condensed_italic:
     modifier: condensed
     style: italic
     target_stem_px: 2
     target_hbar_px: 2
     axes:
-      wght: 445
+      wght: 425
       wdth: 80
       opsz: 18
-      XTRA: 485
-      YOPQ: 74
+      XTRA: 510
+      YOPQ: 62
       ital: 1
       MONO: 0
-      XOPQ: 105
+      XOPQ: 100
   condensed_bold:
     modifier: condensed
     style: bold
     target_stem_px: 3
     target_hbar_px: 2
     axes:
-      wght: 760
+      wght: 685
       wdth: 80
       opsz: 18
-      XTRA: 535
-      YOPQ: 78
+      XTRA: 545
+      YOPQ: 66
       ital: 0
       MONO: 0
-      XOPQ: 138
+      XOPQ: 124
   condensed_bold-italic:
     modifier: condensed
     style: bold-italic
     target_stem_px: 3
     target_hbar_px: 2
     axes:
-      wght: 760
+      wght: 680
       wdth: 80
       opsz: 18
-      XTRA: 535
-      YOPQ: 78
+      XTRA: 540
+      YOPQ: 66
       ital: 1
       MONO: 0
-      XOPQ: 138
+      XOPQ: 124
   mono_normal:
     modifier: mono
     style: normal
     target_stem_px: 2
     target_hbar_px: 2
     axes:
-      wght: 600
+      wght: 465
       ital: 0
       MONO: 1
   mono_italic:
@@ -131,7 +131,7 @@ instances:
     target_stem_px: 2
     target_hbar_px: 2
     axes:
-      wght: 600
+      wght: 475
       ital: 1
       MONO: 1
   mono_bold:
@@ -140,7 +140,7 @@ instances:
     target_stem_px: 3
     target_hbar_px: 2
     axes:
-      wght: 790
+      wght: 730
       ital: 0
       MONO: 1
   mono_bold-italic:
@@ -149,6 +149,6 @@ instances:
     target_stem_px: 3
     target_hbar_px: 2
     axes:
-      wght: 790
+      wght: 730
       ital: 1
       MONO: 1

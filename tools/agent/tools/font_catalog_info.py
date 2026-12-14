@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-font_catalog_info.py (v1.0.23) — Agent-First Static TTF, Scheme & Strike Vault Inventory Tool
+font_catalog_info.py (v3.0.0) — Agent-First Static TTF, Scheme & Strike Vault Inventory Tool
 =============================================================================================
 Thin CLI wrapper over `epd_typography.inventory_fonts()`.
 """
@@ -22,7 +22,7 @@ from epd_typography import inventory_fonts  # noqa: E402
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="font_catalog_info.py",
-        description="Inventory of static TTFs, Vault/CSV strikes, and declared schemes in epd-font v1.0.23.",
+        description="Inventory of static TTFs, Vault/CSV strikes, and declared schemes in epd-font v3.0.0.",
     )
     parser.add_argument("--workspace", "-w", type=str, default=None, help="Target workspace/repository root")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
@@ -34,7 +34,7 @@ def main() -> None:
         return
 
     print("=" * 98)
-    print("HUMIDYNE LABS / HUMIDITRON epd-font v1.0.23 — CATALOG & SCHEME INVENTORY")
+    print("HUMIDYNE LABS / HUMIDITRON epd-font v3.0.0 — CATALOG & SCHEME INVENTORY")
     print("=" * 98)
     print(f"  Workspace Root                            : {summary['workspace_root']}")
     print(f"  Static TTF Binaries in build/static_ttfs/ : {summary['total_static_ttfs']}")

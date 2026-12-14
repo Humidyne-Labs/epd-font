@@ -32,13 +32,13 @@
       <point x="148" y="285" type="line"/>
     </contour>
     <contour>
-      <point x="459" y="964" type="line"/>
-      <point x="389" y="964" type="line"/>
-      <point x="221" y="798" type="line"/>
-      <point x="332" y="798" type="line"/>
-      <point x="412" y="887" type="line"/>
-      <point x="465" y="797" type="line"/>
-      <point x="573" y="798" type="line"/>
+      <point x="459" y="968" type="line"/>
+      <point x="389" y="968" type="line"/>
+      <point x="221" y="802" type="line"/>
+      <point x="332" y="802" type="line"/>
+      <point x="412" y="891" type="line"/>
+      <point x="465" y="801" type="line"/>
+      <point x="573" y="802" type="line"/>
     </contour>
   </outline>
 </glyph>

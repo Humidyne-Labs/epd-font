@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>ascender</key>
+    <integer>768</integer>
+    <key>descender</key>
+    <integer>-128</integer>
+    <key>familyName</key>
+    <string>-xos4-Terminus-Medium-R-Normal--14-140-72-72-C-80-ISO10646-1</string>
+    <key>unitsPerEm</key>
+    <integer>896</integer>
+  </dict>
+</plist>

@@ -1,6 +1,9 @@
 # ==============================================================================
-# Humidyne Labs / Humiditron `epd-font` v2.0.0 Repository .gitignore
+# Humidyne Labs / Humiditron `epd-font` v3.0.0 Repository .gitignore
+# Track ONLY golden UFO masters, build scripts, configs, tests, and docs.
+# All generated build/distribution/debug/supplemental artifacts are ignored.
 # ==============================================================================
+
 # Python Virtual Environments & Bytecode
 .venv/
 venv/
@@ -11,21 +14,41 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.egg-info/
 
-# Generated Build & Distribution Output Directories
+# Generated Build, Proof & Distribution Output Directories
 build/
 dist/
-*.egg-info/
+out/
+
+# Generated Compiled Fonts, Supplemental Bitmaps & Visual Debug Formats
+# (Golden masters live as UFO 3 .glif XML under masters/)
+*.ttf
+*.otf
+*.ttc
+*.woff
+*.woff2
+*.bdf
+*.afm
+*.pbm
+*.bpm
+*.pgm
+*.ppm
+*.json.gz
+
+# Backups, Archives & Upstream Donor Staging
+backups/
+assets/
+*.zip
+*.tar.gz
+*.tgz
 
 # OS & Editor Artifacts
 .DS_Store
 Thumbs.db
 *.swp
+*.swo
 *~
 .vscode/
 .idea/
 __MACOSX/
-
-# Large upstream donor archives (kept local in assets/)
-assets/bench_assets/
-assets/UFO_assets/

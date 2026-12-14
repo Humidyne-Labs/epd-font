@@ -4,21 +4,21 @@
   <unicode hex="22CF"/>
   <outline>
     <contour>
-      <point x="339" y="567" type="line"/>
-      <point x="339" y="286"/>
-      <point x="423" y="84"/>
-      <point x="593" y="-39" type="curve"/>
-      <point x="480" y="-39" type="line"/>
-      <point x="364" y="54"/>
-      <point x="304" y="148"/>
-      <point x="299" y="242" type="curve"/>
-      <point x="293" y="148"/>
-      <point x="233" y="55"/>
-      <point x="119" y="-39" type="curve"/>
-      <point x="6" y="-39" type="line"/>
-      <point x="175" y="84"/>
-      <point x="260" y="286"/>
-      <point x="260" y="567" type="curve"/>
+      <point x="339.0" y="567.0" type="curve"/>
+      <point x="260.0" y="567.0" type="line"/>
+      <point x="260.0" y="286.0"/>
+      <point x="175.0" y="84.0"/>
+      <point x="6.0" y="-39.0" type="curve"/>
+      <point x="119.0" y="-39.0" type="line"/>
+      <point x="233.0" y="55.0"/>
+      <point x="293.0" y="148.0"/>
+      <point x="299.0" y="242.0" type="curve"/>
+      <point x="304.0" y="148.0"/>
+      <point x="364.0" y="54.0"/>
+      <point x="480.0" y="-39.0" type="curve"/>
+      <point x="593.0" y="-39.0" type="line"/>
+      <point x="423.0" y="84.0"/>
+      <point x="339.0" y="286.0"/>
     </contour>
   </outline>
 </glyph>

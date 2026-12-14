@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-char_info.py (v1.0.23) — Agent-First Deterministic Character & Icon Metric Inspector
+char_info.py (v3.0.0) — Agent-First Deterministic Character & Icon Metric Inspector
 ===================================================================================
 Thin CLI wrapper over `epd_typography.inspect_char()`. Queries exact 1-bpp glyph
 metrics (advance width, bounding box, bearing offsets, underline metrics, UTF-8 C

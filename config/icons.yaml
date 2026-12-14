@@ -307,6 +307,7 @@ suites:
     - '0xF87B'
     - '0xF8D7'
     names: []
+    ufo_file: masters/icons/icon_fa7_solid.ufo
   icon_fa7_regular:
     family: icon_fa7
     style: regular
@@ -540,6 +541,7 @@ suites:
     - '0xF80A'
     - '0xF80C'
     names: []
+    ufo_file: masters/icons/icon_fa7_regular.ufo
   icon_lucide_regular:
     family: icon_lucide
     style: regular
@@ -847,6 +849,7 @@ suites:
     - '0xE7AB'
     - '0xE832'
     names: []
+    ufo_file: masters/icons/icon_lucide_regular.ufo
   icon_phosphor_regular:
     family: icon_phosphor
     style: regular
@@ -1154,6 +1157,7 @@ suites:
     - '0xEE5C'
     - '0xEE74'
     names: []
+    ufo_file: masters/icons/icon_phosphor_regular.ufo
   icon_phosphor_fill:
     family: icon_phosphor
     style: fill
@@ -1461,6 +1465,7 @@ suites:
     - '0xEE5C'
     - '0xEE74'
     names: []
+    ufo_file: masters/icons/icon_phosphor_fill.ufo
   icon_phosphor_bold:
     family: icon_phosphor
     style: bold
@@ -1768,6 +1773,7 @@ suites:
     - '0xEE5C'
     - '0xEE74'
     names: []
+    ufo_file: masters/icons/icon_phosphor_bold.ufo
   icon_tabler_regular:
     family: icon_tabler
     style: regular
@@ -2075,6 +2081,7 @@ suites:
     - '0x102A5'
     - '0x102BB'
     names: []
+    ufo_file: masters/icons/icon_tabler_regular.ufo
   icon_tabler_filled:
     family: icon_tabler
     style: filled
@@ -2382,3 +2389,4 @@ suites:
     - '0x101E6'
     - '0x102B3'
     names: []
+    ufo_file: masters/icons/icon_tabler_filled.ufo

@@ -4,13 +4,13 @@
   <unicode hex="2087"/>
   <outline>
     <contour>
-      <point x="40" y="394" type="line"/>
-      <point x="365" y="394" type="line"/>
-      <point x="365" y="337" type="line"/>
-      <point x="197" y="0" type="line"/>
-      <point x="88" y="0" type="line"/>
-      <point x="248" y="319" type="line"/>
-      <point x="40" y="319" type="line"/>
+      <point x="40.0" y="394.0" type="line"/>
+      <point x="40.0" y="319.0" type="line"/>
+      <point x="248.0" y="319.0" type="line"/>
+      <point x="88.0" y="0.0" type="line"/>
+      <point x="197.0" y="0.0" type="line"/>
+      <point x="365.0" y="337.0" type="line"/>
+      <point x="365.0" y="394.0" type="line"/>
     </contour>
   </outline>
 </glyph>

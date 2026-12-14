@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uniE32A" format="2">
+  <advance width="1000"/>
+  <unicode hex="E32A"/>
+  <outline>
+    <contour>
+      <point x="890.62" y="437.5" type="curve" smooth="yes"/>
+      <point x="890.62" y="463.54"/>
+      <point x="869.79" y="484.38"/>
+      <point x="843.75" y="484.38" type="curve" smooth="yes"/>
+      <point x="156.25" y="484.38" type="line"/>
+      <point x="156.25" y="484.38" type="line"/>
+      <point x="130.21" y="484.38"/>
+      <point x="109.38" y="463.54"/>
+      <point x="109.38" y="437.5" type="curve" smooth="yes"/>
+      <point x="109.38" y="411.46"/>
+      <point x="130.21" y="390.62"/>
+      <point x="156.25" y="390.62" type="curve" smooth="yes"/>
+      <point x="843.75" y="390.62" type="line"/>
+      <point x="843.75" y="390.62" type="line"/>
+      <point x="869.79" y="390.62"/>
+      <point x="890.62" y="411.46"/>
+    </contour>
+  </outline>
+</glyph>

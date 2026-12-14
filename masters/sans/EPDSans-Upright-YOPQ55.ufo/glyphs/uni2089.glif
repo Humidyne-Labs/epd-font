@@ -53,30 +53,30 @@
       <point x="85" y="3"/>
     </contour>
     <contour>
-      <point x="190" y="175" type="curve" smooth="yes"/>
-      <point x="218" y="175"/>
-      <point x="239" y="184"/>
-      <point x="256" y="200" type="curve" smooth="yes"/>
-      <point x="272" y="216"/>
-      <point x="280" y="239"/>
-      <point x="280" y="268" type="curve" smooth="yes"/>
-      <point x="280" y="296"/>
-      <point x="272" y="318"/>
-      <point x="256" y="335" type="curve"/>
-      <point x="239" y="351"/>
-      <point x="218" y="360"/>
-      <point x="190" y="360" type="curve" smooth="yes"/>
-      <point x="163" y="360"/>
-      <point x="142" y="351"/>
-      <point x="125" y="335" type="curve"/>
-      <point x="109" y="318"/>
-      <point x="100" y="296"/>
-      <point x="100" y="268" type="curve" smooth="yes"/>
-      <point x="100" y="239"/>
-      <point x="109" y="216"/>
-      <point x="125" y="200" type="curve" smooth="yes"/>
-      <point x="141" y="184"/>
-      <point x="163" y="175"/>
+      <point x="190" y="175.0" type="curve" smooth="yes"/>
+      <point x="218" y="175.0"/>
+      <point x="239" y="183.03"/>
+      <point x="256" y="197.3" type="curve" smooth="yes"/>
+      <point x="272" y="211.57"/>
+      <point x="280" y="232.08"/>
+      <point x="280" y="257.95" type="curve" smooth="yes"/>
+      <point x="280" y="282.92"/>
+      <point x="272" y="302.54"/>
+      <point x="256" y="317.7" type="curve"/>
+      <point x="239" y="331.97"/>
+      <point x="218" y="340.0"/>
+      <point x="190" y="340.0" type="curve" smooth="yes"/>
+      <point x="163" y="340.0"/>
+      <point x="142" y="331.97"/>
+      <point x="125" y="317.7" type="curve"/>
+      <point x="109" y="302.54"/>
+      <point x="100" y="282.92"/>
+      <point x="100" y="257.95" type="curve" smooth="yes"/>
+      <point x="100" y="232.08"/>
+      <point x="109" y="211.57"/>
+      <point x="125" y="197.3" type="curve" smooth="yes"/>
+      <point x="141" y="183.03"/>
+      <point x="163" y="175.0"/>
     </contour>
   </outline>
 </glyph>

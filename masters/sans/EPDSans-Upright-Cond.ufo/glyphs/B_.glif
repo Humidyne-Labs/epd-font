@@ -51,21 +51,21 @@
       <point x="319" y="76" type="curve" smooth="yes"/>
     </contour>
     <contour>
-      <point x="174" y="408" type="line"/>
-      <point x="174" y="635" type="line"/>
-      <point x="305" y="635" type="line" smooth="yes"/>
-      <point x="351" y="635"/>
-      <point x="384" y="625"/>
-      <point x="404" y="606" type="curve" smooth="yes"/>
-      <point x="424" y="586"/>
-      <point x="434" y="559"/>
-      <point x="434" y="523" type="curve" smooth="yes"/>
-      <point x="434" y="487"/>
-      <point x="424" y="458"/>
-      <point x="404" y="438" type="curve" smooth="yes"/>
-      <point x="384" y="418"/>
-      <point x="351" y="408"/>
-      <point x="305" y="408" type="curve" smooth="yes"/>
+      <point x="174" y="417" type="line"/>
+      <point x="174" y="644" type="line"/>
+      <point x="305" y="644" type="line" smooth="yes"/>
+      <point x="351" y="644"/>
+      <point x="384" y="634"/>
+      <point x="404" y="615" type="curve" smooth="yes"/>
+      <point x="424" y="595"/>
+      <point x="434" y="568"/>
+      <point x="434" y="532" type="curve" smooth="yes"/>
+      <point x="434" y="496"/>
+      <point x="424" y="467"/>
+      <point x="404" y="447" type="curve" smooth="yes"/>
+      <point x="384" y="427"/>
+      <point x="351" y="417"/>
+      <point x="305" y="417" type="curve" smooth="yes"/>
     </contour>
   </outline>
 </glyph>

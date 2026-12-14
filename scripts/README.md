@@ -1,13 +1,32 @@
-# One-Click Windows Batch Workflows (`scripts/`) — `epd-font` v1.0.23
+# Runnable Workflow Scripts (`scripts/`) — `epd-font` v3.0.0
 
-See [docs/WORKFLOW_AND_SCRIPT_CATALOG.md](../docs/WORKFLOW_AND_SCRIPT_CATALOG.md) for the full 5-workflow specification and module inventory.
+All scripts execute strictly inside the repository's isolated Python 3.12 `.venv` (`PYTHONNOUSERSITE=1`) and are provided in paired Windows (`.bat`) and Linux/POSIX (`.sh`) formats.
 
-All suites share [scripts/ensure_local_vlm_server.ps1](file:///C:/Users/Matt/Documents/GitHub/epd-font/scripts/ensure_local_vlm_server.ps1) inside `00_setup_env.bat` so the local `llama-server` VLM endpoint (`http://127.0.0.1:8090/v1/models`) is verified or auto-started before downstream steps run:
+## Core Release Workflows
 
-1. **`scripts/h1os-build-distro-v1/`** (`00`–`10` + `99`) — **H1OS v1 (Baseline):** `IBM Plex + Noto + Terminus` -> `build/h1os_v1/` -> `dist/epd-font_h1os_v1_v1.0.23.zip`.
-2. **`scripts/h1os-build-distro-v2/`** (`00`–`10` + `99`) — **H1OS v2 (20 cm Natural):** `FiraSans + InterTight + FiraSansCondensed (wght=700) + JetBrainsMono + FiraCode + Bitter + Terminus` -> `build/h1os_v2/` -> `dist/epd-font_h1os_v2_v1.0.23.zip`.
-3. **`scripts/h1os-build-distro-v3/`** (`00`–`10` + `99`) — **H1OS v3 (4-Round Funnel + Adams Adoption + Micro-Tuned + VLM Patched):** `01_select_v3_tournament_fonts.bat` auto-runs triage if needed, crowning `adams_six` UI + `adams_mono_one` Mono -> `build/h1os_v3/` -> `dist/epd-font_h1os_v3_v1.0.23.zip`.
-4. **`scripts/font-eval-suite/`** (`00`–`03` + `99`) — **Evaluation & Tournament Only (No Distro):** Extract bench fonts (`01`), run Rounds 0–2 Good-Apple triage & dynamic Adams adoption (`02`), and run Round 3 OpenType + 9-pipeline Big Fish tournament (`03`).
-5. **`scripts/font-audit-suite/`** (`00`–`03` + `99`) — **Read-Only Font Audit (No Distro):** Complete `10px–40px` (`step=2px`) 9-pipeline comparison sheets and VLM vision audit into `build/audit/`.
-6. **`scripts/example-build-distro/`** — General-purpose embedded project template (`generic_hw.json`) -> `build/example/` -> `dist/epd-font_example_v1.0.23.zip`.
-7. **`scripts/probe_hardware.py` & `scripts/check_PyOpenCL.py`** — Multi-device OpenCL & Shared GPU RAM diagnostic utilities.
+| Windows | Linux / POSIX | Purpose |
+| :--- | :--- | :--- |
+| `scripts\setup_venv.bat` (`setup_venv.ps1`) | `./scripts/setup_venv.sh` | Provision the isolated Python 3.12 `.venv` via `uv` and install `requirements.txt`. |
+| `scripts\01_generate_fonts.bat` | `./scripts/01_generate_fonts.sh` | Run `precondition` -> `designspaces` -> `build` to compile all strikes from `masters/` into `build/`. |
+| `scripts\02_run_audits.bat` | `./scripts/02_run_audits.sh` | Run virgin `GATE-01..06` audits, render `1x`/`8x`/PSF proof sheets, and collect flat sheets via `collect_proof_sheets.py`. |
+| `scripts\03_pack_dist.bat` | `./scripts/03_pack_dist.sh` | Package a clean ESP-IDF/CMake firmware distribution into `dist/` (Strike Vault and/or LVGL `.c`/`.h` + test harness + CMake + licenses; strictly excludes `.bdf`/`.afm`/`.pbm`/`.bpm`). |
+| `scripts\epd_font.bat` (`epd_font.ps1`) | `./scripts/epd_font.sh` | Direct CLI wrapper forwarding any subcommand and flags to `runner/epd_font_cli.py`. |
+
+## Examples
+
+```bash
+# 1. Provision Python 3.12 environment
+./scripts/setup_venv.sh
+
+# 2. Generate all font assets (or pass a subset, e.g. --ppem 14,16,24)
+./scripts/01_generate_fonts.sh --ppem 14,16,24
+
+# 3. Run verification gates and proof sheets
+./scripts/02_run_audits.sh --ppem 14,16,24
+
+# 4. Pack firmware distribution (default: vault + pre-generated LVGL C/H)
+./scripts/03_pack_dist.sh
+# Or vault-only / C-arrays-only:
+./scripts/03_pack_dist.sh --dist-mode vault
+./scripts/03_pack_dist.sh --dist-mode c_arrays
+```

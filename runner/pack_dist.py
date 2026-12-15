@@ -87,6 +87,12 @@ def pack_distribution(
     ):
         _stage(fw_dir / py_name, f"tools/{py_name}")
 
+    proof_app_dir = fw_dir / "examples" / "lvgl_font_proof_app"
+    if proof_app_dir.is_dir():
+        for ef in sorted(proof_app_dir.iterdir()):
+            if ef.is_file():
+                _stage(ef, f"examples/lvgl_font_proof_app/{ef.name}")
+
     for hw_name in ("esp32s3-N8R8-hw_scheme.json", "generic_hw.json"):
         _stage(repo_root / hw_name, hw_name)
 

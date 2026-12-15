@@ -54,6 +54,8 @@ LVGL_STUB_H = """
 
 typedef struct _lv_font_t lv_font_t;
 typedef struct _lv_obj_t lv_obj_t;
+typedef struct _lv_timer_t lv_timer_t;
+typedef void (*lv_timer_cb_t)(lv_timer_t *);
 typedef void (*lv_event_cb_t)(void *);
 typedef struct { int32_t x; int32_t y; } lv_point_precise_t;
 typedef uint32_t lv_color_t;
@@ -135,6 +137,8 @@ static inline lv_obj_t *lv_line_create(lv_obj_t *p) { (void)p; return NULL; }
 static inline void lv_line_set_points(lv_obj_t *o, const lv_point_precise_t *pts, uint32_t n) { (void)o; (void)pts; (void)n; }
 static inline void lv_obj_set_style_line_width(lv_obj_t *o, int w, int s) { (void)o; (void)w; (void)s; }
 static inline void lv_obj_set_style_line_color(lv_obj_t *o, lv_color_t c, int s) { (void)o; (void)c; (void)s; }
+static inline lv_timer_t *lv_timer_create(lv_timer_cb_t cb, uint32_t period, void *u) { (void)cb; (void)period; (void)u; return NULL; }
+static inline void lv_timer_delete(lv_timer_t *t) { (void)t; }
 """
 
 
@@ -306,9 +310,16 @@ def test_hybrid_pipeline_end_to_end_fw_emit_and_pack(tmp_path: Path) -> None:
         stub_dir = tmp_path / "lvgl_stub"
         stub_dir.mkdir(parents=True, exist_ok=True)
         (stub_dir / "lvgl.h").write_text(LVGL_STUB_H, encoding="utf-8")
-        for c_file in sorted((dist_dir / "fonts").glob("*.c")):
+        proof_dir = dist_dir / "examples" / "lvgl_font_proof_app"
+        assert (proof_dir / "epd_font_proof_app.c").is_file()
+        assert (proof_dir / "epd_font_proof_app.h").is_file()
+        c_files = sorted((dist_dir / "fonts").glob("*.c")) + [
+            proof_dir / "epd_font_proof_app.c",
+            proof_dir / "main_example.c",
+        ]
+        for c_file in c_files:
             cc = subprocess.run(
-                [gcc, "-fsyntax-only", "-std=c11", f"-I{stub_dir}", f"-I{dist_dir / 'fonts'}", str(c_file)],
+                [gcc, "-fsyntax-only", "-std=c11", f"-I{stub_dir}", f"-I{dist_dir / 'fonts'}", f"-I{proof_dir}", str(c_file)],
                 capture_output=True,
                 text=True,
                 check=False,

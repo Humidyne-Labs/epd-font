@@ -16,7 +16,7 @@ DESCENDER_CHARS: set[str] = set("gjpqy,;ç|") | {
     )
 }
 BASELINE_SITTING_CHARS: set[str] = (
-    set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.")
+    (set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.") - {"Q"})
     | (set("abcdefghijklmnopqrstuvwxyz") - set("gjpqy"))
     | {chr(cp) for cp in range(0x00C0, 0x00D7) if cp != 0x00C7}
     | {chr(cp) for cp in range(0x00D8, 0x00DF)}
@@ -234,6 +234,12 @@ def audit_recognition(
             top_b = b[:band_h, :]
             top_iou = int(np.sum(top_a & top_b)) / max(1, int(np.sum(top_a | top_b)))
             if top_iou < 0.70:
+                continue
+        base_y = g.headroom_px + g.cap_px
+        if solved_masks is not None and base_y < th:
+            desc_a = int(np.sum(a[base_y:, :]))
+            desc_b = int(np.sum(b[base_y:, :]))
+            if (desc_a >= 4 and desc_b == 0) or (desc_b >= 4 and desc_a == 0):
                 continue
         iou = int(np.sum(a & b)) / max(1, int(np.sum(a | b)))
         if iou > best_other_iou:

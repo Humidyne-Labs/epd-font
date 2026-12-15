@@ -179,8 +179,8 @@ class HighResDonorAligner:
         upright_w = bin_w
         ofs_x = 0
         if italic:
-            bin_w += math.ceil(cap_px * shear_tan)
-            ofs_x = -1 if cap_px < 20 else -round(cap_px * 0.08)
+            bin_w += math.ceil(cap_px * shear_tan) + (1 if cap_px < 20 else 2)
+            ofs_x = 0
 
         scale_y = float(hi_cap) / cap_h
         ty = float(cap_bottom + 1)
@@ -227,6 +227,24 @@ class HighResDonorAligner:
                 matrix.postSkew(-shear_tan, 0.0, float(cur_hi_w) * 0.5, ty)
             transformed = skia.Path()
             sk_path.transform(matrix, transformed)
+
+            if italic:
+                tb = transformed.getBounds()
+                if tb.width() > 0.0:
+                    dx = (float(cur_hi_w) - tb.width()) * 0.5 - tb.left()
+                    if abs(dx) > 0.25:
+                        transformed.offset(dx, 0.0)
+                        tb = transformed.getBounds()
+                    if tb.left() < 1.0 or tb.right() > float(cur_hi_w) - 1.0:
+                        shrink = min(1.0, (float(cur_hi_w) - 2.0) / max(tb.width(), 1.0))
+                        if shrink < 0.999:
+                            m2 = skia.Matrix()
+                            m2.setTranslate(float(cur_hi_w) * 0.5, ty)
+                            m2.preScale(shrink, 1.0)
+                            m2.preTranslate(-(tb.left() + tb.right()) * 0.5, -ty)
+                            shrunk = skia.Path()
+                            transformed.transform(m2, shrunk)
+                            transformed = shrunk
 
             paint = skia.Paint(Color=skia.ColorBLACK, AntiAlias=False, Style=skia.Paint.kFill_Style)
             canvas.drawPath(transformed, paint)
@@ -357,7 +375,8 @@ class HighResDonorAligner:
             ys_ink = np.where(best_hi_mask)[0]
             y_min, y_max = int(ys_ink.min()), int(ys_ink.max())
             span = y_max - y_min
-            top_limit = 0 if headroom_px > 0 else y_top_anchor
+            has_diacritic = ord(ch) >= 0x0080
+            top_limit = 0 if (headroom_px > 0 and has_diacritic) else y_top_anchor
             target_span = cap_bottom - top_limit
             if span > target_span or (y_max != cap_bottom and y_min + (cap_bottom - y_max) < top_limit):
                 src_y_fit = y_min + ((yy_base - top_limit) / float(max(1, target_span))) * float(span)
@@ -391,9 +410,12 @@ class HighResDonorAligner:
                 undilated_hi = shifted_u
             best_hi_mask[cap_bottom + 1:, :] = False
             undilated_hi[cap_bottom + 1:, :] = False
-            if headroom_px == 0:
+            if headroom_px == 0 or not has_diacritic:
                 best_hi_mask[:y_top_anchor, :] = False
                 undilated_hi[:y_top_anchor, :] = False
+        elif ch == "Q" and headroom_px > 0 and np.any(best_hi_mask):
+            best_hi_mask[:y_top_anchor, :] = False
+            undilated_hi[:y_top_anchor, :] = False
 
         best_cov = best_hi_mask.reshape(bin_h, ss, bin_w, ss).mean(axis=(1, 3)).astype(np.float32)
 
@@ -911,8 +933,6 @@ def hot_plug_1px(
                         is_notch_or_bridge = True
                 if is_notch_or_bridge and c_val >= notch_min_cov:
                     priority_cands.append((1, c_val, y, x))
-                elif c_val >= min_cov:
-                    priority_cands.append((0, c_val, y, x))
 
         if not priority_cands:
             break
@@ -1014,6 +1034,24 @@ def _polish_display(
                 hole = bg_labels[1:-1, 1:-1] == hid
                 if int(np.sum(hole)) == 1:
                     out[hole] = True
+
+        if not allow_hairline:
+            a, b = out[:-1, :-1], out[:-1, 1:]
+            c, d = out[1:, :-1], out[1:, 1:]
+            cores = a & b & c & d
+            core_mask = np.zeros_like(out)
+            core_mask[:-1, :-1] |= cores
+            core_mask[:-1, 1:] |= cores
+            core_mask[1:, :-1] |= cores
+            core_mask[1:, 1:] |= cores
+            pad_s = np.pad(out, 1, constant_values=False)
+            ortho_s = (
+                pad_s[:-2, 1:-1].astype(int) + pad_s[2:, 1:-1].astype(int)
+                + pad_s[1:-1, :-2].astype(int) + pad_s[1:-1, 2:].astype(int)
+            )
+            spurs = out & ~core_mask & (ortho_s <= 1)
+            if np.any(spurs):
+                out[spurs] = False
 
         if boundary_mask is not None:
             out &= boundary_mask
@@ -1162,6 +1200,7 @@ def solve_glyph_strike(
             ]
         else:
             plugs = []
+        eff_adv = max(upright_w, int(np.where(bmp)[1].max() - np.where(bmp)[1].min() + 1)) if (italic and np.any(bmp)) else upright_w
         return (
             StrikeGlyph(
                 ch,
@@ -1175,7 +1214,7 @@ def solve_glyph_strike(
                 plugs,
                 fit,
                 fails,
-                advance_px=upright_w,
+                advance_px=eff_adv,
                 ofs_x=ofs_x,
                 headroom_px=headroom_px,
             ),

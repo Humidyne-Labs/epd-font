@@ -123,9 +123,9 @@ def _resolve_strike_targets(
     target_sizes = sizes or cfg.cap_heights_px
     targets: list[tuple[int, str]] = []
     if styles is None:
+        default_styles = tuple(cfg.styles) if cfg.styles else ("normal", "bold", "italic")
         for sz in target_sizes:
-            strike_styles = ("normal", "bold", "italic") if sz == 12 else ("normal",)
-            for st in strike_styles:
+            for st in default_styles:
                 targets.append((sz, st))
     else:
         for sz in target_sizes:

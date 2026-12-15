@@ -207,9 +207,12 @@ class HighResDonorAligner:
             if ty - float(bounds.bottom()) * scale_y < 1.0:
                 ty = float(bounds.bottom()) * scale_y + 1.0
 
-        def _rasterize_for_width(target_bin_w: int) -> tuple[int, np.ndarray]:
-            cur_hi_w = target_bin_w * ss
-            avail_w = max(4.0, float(cur_hi_w) * 0.94 - extra_shear_w)
+        pad_px = max(2, round(cap_px * 0.12))
+
+        def _rasterize_for_width(target_bin_w: int) -> tuple[int, int, np.ndarray]:
+            cur_work_w = target_bin_w + 2 * pad_px
+            cur_hi_w = cur_work_w * ss
+            avail_w = max(4.0, float(target_bin_w * ss) * 0.94 - extra_shear_w)
             cur_scale_x = min(scale_y, avail_w / max(float(bounds.width()), 1.0))
             cur_tx = (
                 (float(cur_hi_w) - float(bounds.width()) * cur_scale_x) * 0.5
@@ -235,8 +238,8 @@ class HighResDonorAligner:
                     if abs(dx) > 0.25:
                         transformed.offset(dx, 0.0)
                         tb = transformed.getBounds()
-                    if tb.left() < 1.0 or tb.right() > float(cur_hi_w) - 1.0:
-                        shrink = min(1.0, (float(cur_hi_w) - 2.0) / max(tb.width(), 1.0))
+                    if tb.left() < 2.0 or tb.right() > float(cur_hi_w) - 2.0:
+                        shrink = min(1.0, (float(cur_hi_w) - 4.0) / max(tb.width(), 1.0))
                         if shrink < 0.999:
                             m2 = skia.Matrix()
                             m2.setTranslate(float(cur_hi_w) * 0.5, ty)
@@ -248,9 +251,9 @@ class HighResDonorAligner:
 
             paint = skia.Paint(Color=skia.ColorBLACK, AntiAlias=False, Style=skia.Paint.kFill_Style)
             canvas.drawPath(transformed, paint)
-            return cur_hi_w, surface.toarray()[:, :, 0] < 128
+            return cur_work_w, cur_hi_w, surface.toarray()[:, :, 0] < 128
 
-        hi_w, mask = _rasterize_for_width(bin_w)
+        work_w, hi_w, mask = _rasterize_for_width(bin_w)
         if not np.any(mask):
             return (
                 bin_w,
@@ -279,11 +282,13 @@ class HighResDonorAligner:
         if cap_px < 20 and not bold and not italic and is_symmetric and bin_w % 2 == 1 and bin_w > 2:
             bin_w -= 1
             upright_w = bin_w
-            hi_w, mask = _rasterize_for_width(bin_w)
+            work_w, hi_w, mask = _rasterize_for_width(bin_w)
 
-        # Compute expected foreground component count from the un-dilated donor mask
-        _, expected_fg = label(mask, structure=[[0, 1, 0], [1, 1, 1], [0, 1, 0]])
-        expected_fg = max(1, int(expected_fg))
+        # Compute expected foreground component count from the un-dilated donor mask (8-conn, ignore shear specks)
+        fg_lbl, fg_raw = label(mask, structure=np.ones((3, 3), dtype=int))
+        min_fg_area = max(4, ss // 2)
+        fg_valid = sum(1 for cid in range(1, int(fg_raw) + 1) if int(np.sum(fg_lbl == cid)) >= min_fg_area)
+        expected_fg = max(1, fg_valid)
 
         # High-res Euclidean SDF & monotonic micro vs. display stroke calibration
         dist_in = distance_transform_edt(mask)
@@ -332,12 +337,23 @@ class HighResDonorAligner:
         if expected_fg >= 2 and delta_hi < 0.0:
             for cand_delta in (delta_hi, delta_hi * 0.5, 0.0, 0.25 * ss):
                 cand_mask = sdf > cand_delta
-                cand_cov = cand_mask.reshape(bin_h, ss, bin_w, ss).mean(axis=(1, 3))
+                cand_cov = cand_mask.reshape(bin_h, ss, work_w, ss).mean(axis=(1, 3))
                 _, test_fg_hi = label(cand_mask, structure=[[0, 1, 0], [1, 1, 1], [0, 1, 0]])
                 _, test_fg_lo = label(cand_cov >= 0.45, structure=[[0, 1, 0], [1, 1, 1], [0, 1, 0]])
                 if int(test_fg_hi) >= expected_fg and int(test_fg_lo) >= expected_fg:
                     delta_hi = cand_delta
                     break
+        elif bold and delta_hi < 0.0:
+            _, u_bg_cnt = label(np.pad(~mask, 1, constant_values=True), structure=np.ones((3, 3), dtype=int))
+            u_holes = max(0, int(u_bg_cnt) - 1)
+            if u_holes > 0:
+                for cand_delta in (delta_hi, delta_hi * 0.5, delta_hi * 0.25, 0.0):
+                    cand_mask = sdf > cand_delta
+                    cand_cov = cand_mask.reshape(bin_h, ss, work_w, ss).mean(axis=(1, 3))
+                    _, c_bg_lo = label(np.pad(cand_cov < 0.45, 1, constant_values=True), structure=np.ones((3, 3), dtype=int))
+                    if max(0, int(c_bg_lo) - 1) >= u_holes:
+                        delta_hi = cand_delta
+                        break
 
         # Horizontal affine matrix optimization (sx, tx) with locked baseline & symmetry
         yy_base, xx_base = np.mgrid[0:hi_h, 0:hi_w].astype(np.float32)
@@ -345,7 +361,7 @@ class HighResDonorAligner:
         tx_candidates: tuple[float, ...] = (0.0,) if is_symmetric else (-0.40, -0.20, 0.0, 0.20, 0.40)
 
         best_score = -1e9
-        best_cov = np.zeros((bin_h, bin_w), dtype=np.float32)
+        best_cov = np.zeros((bin_h, work_w), dtype=np.float32)
         best_hi_mask = mask
         best_params = (1.0, 0.0, 0.0)
         best_crisp = 0.0
@@ -356,7 +372,7 @@ class HighResDonorAligner:
                 src_x = cx_hi + (xx_base - cx_hi - (tx_t * ss)) / sx
                 sdf_warped = map_coordinates(sdf, [src_y, src_x], order=1, mode="constant", cval=-10.0)
                 cal_mask = sdf_warped > delta_hi
-                cov = cal_mask.reshape(bin_h, ss, bin_w, ss).mean(axis=(1, 3)).astype(np.float32)
+                cov = cal_mask.reshape(bin_h, ss, work_w, ss).mean(axis=(1, 3)).astype(np.float32)
                 crisp = float(np.mean((2.0 * cov - 1.0) ** 2))
                 reg = 0.03 * (tx_t**2 + 10.0 * (sx - 1.0) ** 2)
                 score = crisp - reg
@@ -414,10 +430,41 @@ class HighResDonorAligner:
                 best_hi_mask[:y_top_anchor, :] = False
                 undilated_hi[:y_top_anchor, :] = False
         elif ch == "Q" and headroom_px > 0 and np.any(best_hi_mask):
-            best_hi_mask[:y_top_anchor, :] = False
-            undilated_hi[:y_top_anchor, :] = False
+            ys_q = np.where(best_hi_mask)[0]
+            yq_min, yq_max = int(ys_q.min()), int(ys_q.max())
+            if yq_min < y_top_anchor:
+                shift_q = min(y_top_anchor - yq_min, (hi_h - 1) - yq_max)
+                if shift_q > 0:
+                    sh_m = np.zeros_like(best_hi_mask)
+                    sh_u = np.zeros_like(undilated_hi)
+                    sh_m[shift_q:, :] = best_hi_mask[:-shift_q, :]
+                    sh_u[shift_q:, :] = undilated_hi[:-shift_q, :]
+                    best_hi_mask = sh_m
+                    undilated_hi = sh_u
+                best_hi_mask[:y_top_anchor, :] = False
+                undilated_hi[:y_top_anchor, :] = False
 
-        best_cov = best_hi_mask.reshape(bin_h, ss, bin_w, ss).mean(axis=(1, 3)).astype(np.float32)
+        cov_full = best_hi_mask.reshape(bin_h, ss, work_w, ss).mean(axis=(1, 3)).astype(np.float32)
+        active_cols = np.where(np.any(cov_full >= 0.05, axis=0))[0]
+        if active_cols.size > 0:
+            c_lo = int(active_cols[0])
+            c_hi = int(active_cols[-1])
+            if is_symmetric:
+                trim = min(c_lo, work_w - 1 - c_hi)
+                c_lo = trim
+                c_hi = work_w - 1 - trim
+            best_hi_mask = best_hi_mask[:, c_lo * ss : (c_hi + 1) * ss]
+            undilated_hi = undilated_hi[:, c_lo * ss : (c_hi + 1) * ss]
+            best_cov = cov_full[:, c_lo : c_hi + 1]
+            bin_w = c_hi - c_lo + 1
+            if "0" <= ch <= "9":
+                upright_w = max(upright_w, bin_w)
+            else:
+                upright_w = bin_w
+        else:
+            best_cov = cov_full[:, pad_px : pad_px + bin_w]
+            best_hi_mask = best_hi_mask[:, pad_px * ss : (pad_px + bin_w) * ss]
+            undilated_hi = undilated_hi[:, pad_px * ss : (pad_px + bin_w) * ss]
 
         padded_bg = np.pad(~best_hi_mask, 1, constant_values=True)
         bg_labels, bg_cnt = label(padded_bg, structure=[[1, 1, 1], [1, 1, 1], [1, 1, 1]])
@@ -426,7 +473,7 @@ class HighResDonorAligner:
         for hid in range(2, int(bg_cnt) + 1):
             ys, xs = np.where(inner_labels == hid)
             area = len(ys)
-            if area >= max(12, ss * ss):
+            if area >= max(8, (ss * ss) // 2):
                 hole_h_px = max(2, round(float(ys.max() - ys.min() + 1) / ss))
                 hole_candidates.append((area, hid, float(ys.mean()) / ss, float(xs.mean()) / ss, hole_h_px))
         hole_candidates.sort(reverse=True)
@@ -1166,7 +1213,7 @@ def solve_glyph_strike(
             raise RuntimeError(f"CP-SAT infeasible for {ch!r} @ {cap_px}px (bold={bold}, italic={italic})")
         bmp, counters, fails, _, mode_name, eff_bnd = best
         eff_allow_hln = is_profile_b_micro or (
-            cap_px < 16 and ch in PROFILE_B_DENSE_MICRO_CHARS and mode_name.startswith("profile_b_")
+            cap_px <= 16 and ch in PROFILE_B_DENSE_MICRO_CHARS and mode_name.startswith("profile_b_")
         )
         if not fails:
             bmp, _ = hot_plug_1px(

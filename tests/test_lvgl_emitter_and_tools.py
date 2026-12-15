@@ -226,7 +226,7 @@ def test_strike_glyphs_to_emitted_strike_coordinates_and_aliases() -> None:
     assert by_cp[0x0020].box_w == 0 and by_cp[0x0020].adv_w_fp4 == 4 * 16
     assert by_cp[ord("H")].box_w == 6 and by_cp[ord("H")].box_h == 12
     assert by_cp[ord("H")].ofs_x == 0 and by_cp[ord("H")].ofs_y == 0
-    assert by_cp[ord("H")].adv_w_fp4 == (8 + 2) * 16
+    assert by_cp[ord("H")].adv_w_fp4 == (6 + 2) * 16
     assert by_cp[ord("g")].ofs_y == -3
     assert by_cp[ord("É")].box_h == 15 and by_cp[ord("É")].ofs_y == 0
     assert by_cp[ord("-")].ofs_y == 4

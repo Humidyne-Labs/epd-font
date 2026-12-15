@@ -75,7 +75,15 @@ def strike_glyphs_to_emitted_strike(
     fallback_symbol: str | None = None,
 ) -> EmittedStrike:
     """Convert solved StrikeGlyphs into a tightly cropped LVGL v9 EmittedStrike."""
-    inter_gap = max(1, round(cap_px * 0.12)) if gap_px is None else int(gap_px)
+    if gap_px is None:
+        if style == "italic":
+            inter_gap = max(2, round(cap_px * 0.20))
+        elif style == "bold":
+            inter_gap = max(2, round(cap_px * 0.14))
+        else:
+            inter_gap = max(1, round(cap_px * 0.12))
+    else:
+        inter_gap = int(gap_px)
     if glyphs:
         sample_h = next(iter(glyphs.values())).height
     else:
@@ -110,9 +118,14 @@ def strike_glyphs_to_emitted_strike(
             cropped = np.asarray(g.bmp[r0 : r1 + 1, c0 : c1 + 1], dtype=bool)
             box_h = r1 - r0 + 1
             box_w = c1 - c0 + 1
-            ofs_x = int(g.ofs_x) + c0
             ofs_y = int(g.headroom_px + g.cap_px) - (r1 + 1)
-            adv = int(g.advance_px) + inter_gap
+            if "0" <= ch <= "9":
+                tab_cell = max(int(g.advance_px), box_w)
+                ofs_x = max(0, (tab_cell - box_w) // 2)
+                adv = tab_cell + inter_gap
+            else:
+                ofs_x = 0
+                adv = box_w + inter_gap
             emitted_glyphs.append(
                 EmittedGlyph(
                     codepoint=cp,

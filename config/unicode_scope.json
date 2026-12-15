@@ -1,14 +1,16 @@
 {
   "schema_version": "4.1.0",
   "spec_id": "SPEC-EPD-TILE-001",
-  "description": "Slim embedded telemetry & UI scope (237 active codepoints): ASCII, currency, super/subscripts, temperature/SI units, core Greek, arrows, and core comparison/math symbols.",
+  "description": "Slim embedded telemetry & UI scope (235 active codepoints): ASCII, currency, super/subscripts, temperature/SI units, core Greek, arrows, and core comparison/math symbols.",
   "excluded_ranges": [
     "0x00A1",
     "0x00A6-0x00A9",
+    "0x00AA",
     "0x00AC-0x00AF",
     "0x00B4",
     "0x00B6",
     "0x00B8",
+    "0x00BA",
     "0x00BC-0x00D6",
     "0x00D8-0x00F6",
     "0x00F8-0x00FF",

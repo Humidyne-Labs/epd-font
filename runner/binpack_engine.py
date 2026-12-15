@@ -27,6 +27,7 @@ from runner.epd_audit import (
     BASELINE_SITTING_CHARS,
     DESCENDER_CHARS,
     FLOATING_CENTERED_CHARS,
+    PROFILE_B_DENSE_MICRO_CHARS,
     PROFILE_B_MICRO_CHARS,
     CounterBox,
     HoleSpec,
@@ -1006,6 +1007,13 @@ def _polish_display(
                 hole = bg_labels[1:-1, 1:-1] == hid
                 if not np.any(hole[:-1, :-1] & hole[:-1, 1:] & hole[1:, :-1] & hole[1:, 1:]):
                     out[hole] = True
+        else:
+            bg_pad = np.pad(~out, 1, constant_values=True)
+            bg_labels, bg_count = connected_components(bg_pad, connectivity=8)
+            for hid in range(2, bg_count + 1):
+                hole = bg_labels[1:-1, 1:-1] == hid
+                if int(np.sum(hole)) == 1:
+                    out[hole] = True
 
         if boundary_mask is not None:
             out &= boundary_mask
@@ -1119,6 +1127,9 @@ def solve_glyph_strike(
         if best is None:
             raise RuntimeError(f"CP-SAT infeasible for {ch!r} @ {cap_px}px (bold={bold}, italic={italic})")
         bmp, counters, fails, _, mode_name, eff_bnd = best
+        eff_allow_hln = is_profile_b_micro or (
+            cap_px < 16 and ch in PROFILE_B_DENSE_MICRO_CHARS and mode_name.startswith("profile_b_")
+        )
         if not fails:
             bmp, _ = hot_plug_1px(
                 bmp,
@@ -1131,11 +1142,11 @@ def solve_glyph_strike(
                 is_baseline_sitting=(ch in BASELINE_SITTING_CHARS),
                 expected_fg=expected_fg,
                 is_symmetric=is_symmetric,
-                allow_hairline=is_profile_b_micro,
+                allow_hairline=eff_allow_hln,
                 min_cov=0.40,
                 notch_min_cov=0.35,
             )
-            fails = audit_bitmap(bmp, allow_hairline=is_profile_b_micro)
+            fails = audit_bitmap(bmp, allow_hairline=eff_allow_hln)
             a, b = bmp[:-1, :-1], bmp[:-1, 1:]
             c, d = bmp[1:, :-1], bmp[1:, 1:]
             cores = a & b & c & d

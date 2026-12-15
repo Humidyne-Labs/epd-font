@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-epd_font_test_harness.py (v3.0.0)
+epd_font_test_harness.py (v4.1.0)
 =================================
 Portable on-device LVGL >= 9.6.0 EPD font & icon test harness emitter.
 
@@ -18,7 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, List, Optional, Sequence, Tuple
 
-TOOL_VERSION = "4.0.0"
+TOOL_VERSION = "4.1.0"
 
 
 def build_icon_sample_c_str(codepoints: Sequence[int], max_icons: int = 16) -> str:

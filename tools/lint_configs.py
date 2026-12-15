@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Config & Master Inventory Linter for SPEC-EPD-TILE-001 v2.0 (epd-font v4.0.0).
+Config & Master Inventory Linter for epd-font v4.1.0.
 
 Validates:
   1. All files under config/ parse cleanly (.yaml/.yml, .json, .toml).

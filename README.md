@@ -1,28 +1,21 @@
-# `epd-font` v4.0.0 — Movable Sub-Cells (`SPEC-EPD-TILE-001` v2.0)
+# `epd-font` v4.1.0 — Hybrid SDF + Dual-Bin CP-SAT 1-Bit EPD Typography System
 
-A 1-bit bi-level **Tile-Grammar ("Movable Sub-Cells")** font compiler, topology gatekeeper, and direct LVGL v9+ C emitter for `200 x 200 px` (`188.15 DPI`) Monochrome Electrophoretic Displays (ESP32-S3 / Waveshare 1.54" V2 SSD1681).
-
----
+A deterministic 1-bit bi-level font compiler, 9-gate topology auditor, and direct LVGL v9+ C/H firmware emitter targeting `200 x 200 px` (`188.15 DPI`) monochrome Electrophoretic Displays (ESP32-S3 / Waveshare 1.54" V2 SSD1681).
 
 ## Architecture Overview
 
-Instead of unconstrained pixel rasterization, `epd-font` v4.0.0 synthesizes glyphs on discrete $H_m \times W_m$ macro-grids from **14 legal $2\times 2$ sub-pixel tiles ($\Sigma_{14}$)**—strictly banning the two $2\times 2$ diagonal checkerboards:
+`epd-font` v4.1.0 compiles UFO 3 vector masters (`.ufoz` in `masters/`) directly into crisp, verified 1-bit monochrome bitmap strikes (`12, 16, 20, 24, 32, 40 px`) with zero manual pixel overrides (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)):
 
-1. **Reference & Inventory (`runner/config.py`, `runner/reference.py`):**
-   - Parses [GLYPH_MANIFEST.md](docs/GLYPH_MANIFEST.md) (580 active non-icon codepoints after `config/unicode_scope.json` exclusions) and [ICON_MANIFEST.md](docs/ICON_MANIFEST.md) (1,660 named PUA icons).
-   - Deduplicates homoglyph aliases (`config/homoglyph_aliases.yaml`) and renders high-resolution donor silhouettes from preserved UFO 3 outlines in `masters/`.
-2. **CP-SAT Tile-Grammar Solver (`tools/tile_compiler.py`):**
-   - Solves optimal $\Sigma_{14}$ macro-cell grids via OR-Tools CP-SAT (`solve_tile_glyph`) with class-balanced overlap (`fg_weight=3, bg_weight=2`), horizontal/vertical seam validation, and Tiered Constraint Profiles (`A`, `B`, `C`).
-3. **Multi-Strike Expansion & Style Derivation (`tools/tile_compiler.py`, `runner/pipeline.py`):**
-   - Expands `1x` (`10 px` cap), `1.5x` (`15 px` cap via deterministic 14-entry `TILE_LUT_3X3`), and `2x` (`20 px` cap).
-   - Derives `condensed`, `bold` (preserving tabular $10\text{ px}$ advance via $6\text{ px}$ centered `normal` numerals), and `italic` ($16^\circ$ shear + $2\text{ px}$ horizontal run repair).
-4. **Deterministic Topology Gate & Bounded Decision Agents (`tools/decision_agents.py`):**
-   - Audits every bitmap for $2\times 2$ checkerboards, isolated $1\times 1$ pixels, $1\text{ px}$ hairlines (`HAIRLINE_LT_2PX`), clogged counters (`COUNTER_LT_2X2`), and $\ge 4\text{ px}$ anti-confusable separation.
-   - Provides JSON Schema / llama.cpp GBNF $\Sigma_{14}$ grammars and `ZeroTrustGatekeeper` (max 3 repair attempts) writing verified patches to `config/tile_overrides.yaml` or escalating to `config/review_queue.yaml`.
-5. **Direct LVGL v9+ Emitter & Packager (`tools/emit_lvgl.py`, `runner/pack_dist.py`):**
-   - Emits bit-exact LVGL `>= 9.6.0` `.c`/`.h` arrays (`glyph_dsc[0]` reserved, FP4 `adv_w`, continuous MSB-first 1-bpp packing, 32-bit PUA `uint16_t` cmap chunking, `SPARSE_FULL` homoglyph sharing), Strike Vault (`build/dist/humid1_epd_vault.json.gz`), CSV metrics, and `dist/` firmware packages.
-
----
+1. **Configuration & Manifests (`runner/config.py`, `config/`):**
+   - Loads `config/project.toml`, `config/unicode_scope.json` (slim embedded telemetry & UI scope), `config/homoglyph_aliases.yaml` (shared `glyph_id` aliases + anti-confusable pairs), and `config/h1os_epd_v4.scheme.json`.
+2. **Two-Tier Hybrid Extraction Engine (`runner/binpack_engine.py`):**
+   - **High-Res Euclidean SDF Front End (`HighResDonorAligner`):** Skia `8x`/`4x` supersampling, stroke width calibration across the size ladder, horizontal affine alignment, baseline floor lock, and un-dilated aperture protection.
+   - **Tier 1 (`< 20 px`):** OR-Tools CP-SAT Dual-Bin solver enforcing `2x2` ink cores, `2x2` counters, no checkerboards, no isolated pixels, and lazy topological cuts. Dense multi-stroke symbols at `< 16 px` attempt strict 2 px Profile A first and only relax to Profile B when 2 px is mathematically infeasible.
+   - **Tier 2 (`>= 20 px`):** Medial-axis ridge-calibrated SDF thresholding with 3-pass deterministic topology polish.
+3. **9-Gate Topology & Recognition Auditor (`runner/epd_audit.py`):**
+   - Checks `CHK`, `ISO`, `HLN`, `CNT`, `BASE`, `FG_LOSS`, `HOLE_DRIFT`, `SPURIOUS_HOLE`, and `CONFUSE` across every glyph.
+4. **LVGL v9+ Emitter, On-Device Test App & Firmware Packager (`tools/emit_lvgl.py`, `tools/fw/`, `runner/pack_dist.py`):**
+   - Emits bit-exact LVGL `>= 9.6.0` `.c`/`.h` arrays, `humid1_fonts.h`, `h1os_fonts.h`, the interactive on-device hardware test screen (`humid1_epd_font_test.{c,h}`), Strike Vault (`humid1_epd_vault.json.gz`), CSV metrics, `4x` contact proof sheets, and a drop-in ESP-IDF CMake bundle in `dist/epd-font_v4.1.0_distro/`.
 
 ## Quick Start (Python 3.12 `.venv`)
 
@@ -30,12 +23,13 @@ Instead of unconstrained pixel rasterization, `epd-font` v4.0.0 synthesizes glyp
 # Verify isolated Python 3.12 environment
 scripts\epd_font.bat --check-env
 
-# Targeted build & topology audit (example: 1x sans normal for ASCII digits)
-scripts\epd_font.bat build --scales 1x --modifiers sans --styles normal --codepoints 0x30,0x31,0x38,0x41,0x4F
+# Build core strikes, umbrella headers, on-device test app, proofs, and Strike Vault
+scripts\01_generate_fonts.bat
 
-# Run full verification suite
-$env:PYTHONNOUSERSITE='1'
-.\.venv\Scripts\python.exe -m ruff check runner/ tests/ scripts/ tools/
-.\.venv\Scripts\python.exe -m mypy runner/ tests/ tools/tile_compiler.py tools/emit_lvgl.py tools/decision_agents.py
+# Package drop-in ESP-IDF / CMake distribution (dist/epd-font_v4.1.0_distro/)
+scripts\03_pack_dist.bat
+
+# Run lint & verification suite
+.\.venv\Scripts\python.exe -m ruff check runner/ tests/ tools/
 .\.venv\Scripts\python.exe -m pytest -q
 ```

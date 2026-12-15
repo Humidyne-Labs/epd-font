@@ -1,6 +1,6 @@
 # ==============================================================================
-# Example ESP-IDF Component CMakeLists.txt for epd-font (v3.0.0)
-# UFO 3 + DesignSpace 5.1 1-bit bi-level EPD typography system for embedded displays
+# Example ESP-IDF Component CMakeLists.txt for epd-font (v4.1.0)
+# Hybrid SDF + Dual-Bin CP-SAT 1-bit bi-level EPD typography system for embedded displays
 # Repository : https://github.com/Humidyne-Labs/epd-font
 # Author     : Humiditron (https://github.com/humiditron)
 # Target SoC : ESP32-S3-N8R8 (H1OS / LVGL >= 9.6.0)
@@ -8,7 +8,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(EPD_FONT_SCHEME "${CMAKE_CURRENT_LIST_DIR}/schemes/h1os_epd_v3.scheme.json" CACHE FILEPATH "Declarative epd-font scheme JSON")
+set(EPD_FONT_SCHEME "${CMAKE_CURRENT_LIST_DIR}/schemes/h1os_epd_v4.scheme.json" CACHE FILEPATH "Declarative epd-font scheme JSON")
 set(EPD_FONT_VAULT  "${CMAKE_CURRENT_LIST_DIR}/humid1_epd_vault.json.gz" CACHE FILEPATH "Pre-rasterized epd-font Strike Vault")
 option(EPD_FONT_USE_PREGENERATED "Compile pre-generated fonts/*.c without invoking Python vault emitter" OFF)
 

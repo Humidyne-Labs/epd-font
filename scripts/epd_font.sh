@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# epd_font.sh — Isolated Python 3.12 CLI wrapper for epd-font v3.0.0
+# epd_font.sh — Isolated Python 3.12 CLI wrapper for epd-font v4.1.0
 # ==============================================================================
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

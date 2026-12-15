@@ -1,6 +1,6 @@
 # ==============================================================================
-# epd_font_esp_idf.cmake (v3.0.0)
-# UFO 3 + DesignSpace 5.1 1-bit bi-level EPD typography system for embedded displays
+# epd_font_esp_idf.cmake (v4.1.0)
+# Hybrid SDF + Dual-Bin CP-SAT 1-bit bi-level EPD typography system for embedded displays
 # Repository : https://github.com/Humidyne-Labs/epd-font
 # Author     : Humiditron (https://github.com/humiditron)
 # License    : MIT License

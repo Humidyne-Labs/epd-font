@@ -1,4 +1,4 @@
-"""Firmware distribution packager for `epd-font` v4.0.0 (SPEC-EPD-TILE-001 v2.0)."""
+"""Firmware distribution packager for `epd-font` v4.1.0 (Hybrid SDF + Dual-Bin CP-SAT)."""
 
 from __future__ import annotations
 
@@ -30,13 +30,15 @@ def pack_distribution(
     mode: PackMode = "both",
     out_dir: Path | None = None,
     create_zip: bool = True,
+    build_root: Path | None = None,
 ) -> Path:
     """Assemble a clean ESP-IDF / CMake firmware distribution directory (and optional .zip)."""
     if mode not in ("vault", "c_arrays", "both"):
         raise ValueError(f"Unsupported pack mode '{mode}'; expected one of: vault, c_arrays, both")
 
     repo_root = cfg.repo_root
-    version = str(cfg.project.get("project", {}).get("version", "4.0.0"))
+    build_dir = (build_root or (repo_root / "build")).resolve()
+    version = cfg.version
     dist_root = (out_dir or (repo_root / "dist" / f"epd-font_v{version}_distro")).resolve()
     if dist_root.exists():
         shutil.rmtree(dist_root)
@@ -49,16 +51,18 @@ def pack_distribution(
         if _copy_if_allowed(src, dst):
             included_files.append(rel_dst)
 
-    vault_src = repo_root / "build" / "dist" / "humid1_epd_vault.json.gz"
+    vault_src = build_dir / "dist" / "humid1_epd_vault.json.gz"
     if mode in ("vault", "both"):
         if not vault_src.is_file():
             raise FileNotFoundError(f"Strike Vault not found at '{vault_src}'. Run `build` before `pack`.")
         _stage(vault_src, "humid1_epd_vault.json.gz")
 
-    c_src_dir = repo_root / "build" / "c_arrays"
+    c_src_dir = build_dir / "c_arrays"
     if mode in ("c_arrays", "both"):
         if not c_src_dir.is_dir():
-            raise FileNotFoundError(f"Compiled LVGL C arrays directory not found at '{c_src_dir}'. Run `build` before `pack`.")
+            raise FileNotFoundError(
+                f"Compiled LVGL C arrays directory not found at '{c_src_dir}'. Run `build` before `pack`."
+            )
         c_count = 0
         for ext in ("*.c", "*.h"):
             for f in sorted(c_src_dir.glob(ext)):
@@ -66,6 +70,11 @@ def pack_distribution(
                 c_count += 1
         if c_count == 0:
             raise FileNotFoundError(f"No .c/.h files found in '{c_src_dir}'. Run `build` before `pack`.")
+
+    metrics_src_dir = build_dir / "metrics"
+    if metrics_src_dir.is_dir():
+        for csv_f in sorted(metrics_src_dir.glob("*.csv")):
+            _stage(csv_f, f"metrics/{csv_f.name}")
 
     fw_dir = repo_root / "tools" / "fw"
     _stage(fw_dir / "epd_font_esp_idf.cmake", "cmake/epd_font_esp_idf.cmake")
@@ -80,11 +89,12 @@ def pack_distribution(
 
     for hw_name in ("esp32s3-N8R8-hw_scheme.json", "generic_hw.json"):
         _stage(repo_root / hw_name, hw_name)
-    default_scheme = repo_root / "config" / "h1os_tile_v4.scheme.json"
+
+    default_scheme = repo_root / "config" / "h1os_epd_v4.scheme.json"
     if default_scheme.is_file():
         _stage(default_scheme, f"schemes/{default_scheme.name}")
 
-    icon_meta = repo_root / "build" / "metadata" / "unified_icon_names.json"
+    icon_meta = build_dir / "metadata" / "unified_icon_names.json"
     if icon_meta.is_file():
         _stage(icon_meta, "metadata/unified_icon_names.json")
 

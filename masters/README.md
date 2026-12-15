@@ -1,6 +1,6 @@
 # `masters/` — Preserved Donor UFO 3 Assets & SPDX Licenses
 
-In `epd-font` v4.0.0 (`SPEC-EPD-TILE-001` v2.0), `masters/` serves as the preserved high-resolution donor silhouette corpus for `runner/reference.py` (`DonorRasterizer`) and complete upstream SPDX license archive:
+In `epd-font` v4.1.0 (Hybrid SDF + Dual-Bin CP-SAT), `masters/` serves as the preserved high-resolution donor silhouette corpus for `runner/binpack_engine.py` (`HighResDonorAligner`) and complete upstream SPDX license archive:
 
 - `sans/` — Proportional & condensed Roboto Flex UFO 3 masters (`OFL-RobotoFlex.txt`).
 - `mono/` — Monospace Recursive UFO 3 masters (`OFL-Recursive.txt`).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stateless CLI entrypoint for the EPD Tile-Grammar Typography System (epd-font v4.0.0)."""
+"""Stateless CLI entrypoint for the Hybrid SDF + Dual-Bin CP-SAT EPD Typography System (epd-font v4.1.0)."""
 
 from __future__ import annotations
 

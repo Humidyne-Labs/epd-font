@@ -1,0 +1,52 @@
+{
+  "schema_version": "4.1.0",
+  "scheme_id": "h1os_epd_v4",
+  "project_brand": "Humidyne Labs H1OS & humid1-os 1-BPP EPD Typography Suite (epd-font v4.1.0)",
+  "description": "Default v4.1.0 Hybrid SDF + Dual-Bin CP-SAT 1-bit EPD typography scheme targeting 200x200 Waveshare 1.54\" V2 (SSD1681 / LVGL >= 9.6.0).",
+  "spdx_license": "MIT AND OFL-1.1",
+  "hardware_scheme": "esp32s3-N8R8-hw_scheme.json",
+  "output_branding": {
+    "symbol_prefix": "humid1_",
+    "primary_header": "humid1_fonts.h",
+    "compat_header": "h1os_fonts.h",
+    "default_font": "humid1_font_epd_sans_normal_16",
+    "semantic_roles": {
+      "HUMID1_FONT_UI_MICRO": "humid1_font_epd_sans_normal_12",
+      "HUMID1_FONT_UI_BODY": "humid1_font_epd_sans_normal_16",
+      "HUMID1_FONT_UI_SUBTITLE": "humid1_font_epd_sans_bold_12",
+      "HUMID1_FONT_UI_TITLE": "humid1_font_epd_sans_normal_20",
+      "HUMID1_FONT_UI_HEADER": "humid1_font_epd_sans_normal_24",
+      "HUMID1_FONT_UI_EMPHASIS": "humid1_font_epd_sans_italic_12",
+      "HUMID1_FONT_TELEMETRY_SM": "humid1_font_epd_sans_normal_16",
+      "HUMID1_FONT_TELEMETRY_MD": "humid1_font_epd_sans_normal_24",
+      "HUMID1_FONT_TELEMETRY_LG": "humid1_font_epd_sans_normal_32",
+      "HUMID1_FONT_TELEMETRY_XL": "humid1_font_epd_sans_normal_40"
+    }
+  },
+  "character_sets": {
+    "all_compiled": {
+      "description": "All verified canonical glyphs & homoglyph aliases compiled into the v4.1.0 Strike Vault",
+      "all": true
+    }
+  },
+  "strikes": [
+    {
+      "family": "epd_sans",
+      "style": "normal",
+      "sizes": [12, 16, 20, 24, 32, 40],
+      "character_sets": ["all_compiled"]
+    },
+    {
+      "family": "epd_sans",
+      "style": "bold",
+      "sizes": [12],
+      "character_sets": ["all_compiled"]
+    },
+    {
+      "family": "epd_sans",
+      "style": "italic",
+      "sizes": [12],
+      "character_sets": ["all_compiled"]
+    }
+  ]
+}

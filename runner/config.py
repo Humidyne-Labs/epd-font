@@ -1,4 +1,4 @@
-"""Declarative configuration loader for SPEC-EPD-TILE-001 v2.0 (epd-font v4.0.0)."""
+"""Declarative configuration loader for `epd-font` v4.1.0 (Hybrid SDF + Dual-Bin CP-SAT)."""
 
 from __future__ import annotations
 
@@ -31,18 +31,19 @@ def parse_range_list(ranges: list[str]) -> list[int]:
 class TileProjectConfig:
     repo_root: Path
     project: dict[str, Any]
-    recipe: dict[str, Any]
-    metrics: dict[str, Any]
     homoglyphs: dict[str, Any]
     icon_tiers: dict[str, Any]
     icon_fallbacks: dict[str, Any]
-    tile_overrides: dict[str, Any]
     icons_cfg: dict[str, Any]
     excluded_codepoints: set[int]
 
     @property
-    def scales(self) -> list[str]:
-        return [str(s) for s in self.project.get("project", {}).get("scales", [])]
+    def version(self) -> str:
+        return str(self.project.get("project", {}).get("version", "4.1.0"))
+
+    @property
+    def cap_heights_px(self) -> list[int]:
+        return [int(x) for x in self.project["project"]["cap_heights_px"]]
 
     @property
     def modifiers(self) -> list[str]:
@@ -72,11 +73,8 @@ class TileProjectConfig:
                 pairs.append((int(str(pair[0]), 0), int(str(pair[1]), 0)))
         return pairs
 
-    def tabular_codepoints(self) -> set[int]:
-        return {int(str(x), 0) for x in (self.metrics.get("tabular", {}).get("codepoints") or [])}
-
     def active_non_icon_codepoints(self) -> list[int]:
-        """Parse docs/GLYPH_MANIFEST.md and subtract config/unicode_scope.json exclusions (580 active)."""
+        """Parse docs/GLYPH_MANIFEST.md and subtract config/unicode_scope.json exclusions."""
         manifest_path = self.repo_root / "docs" / "GLYPH_MANIFEST.md"
         if not manifest_path.is_file():
             raise FileNotFoundError(f"Missing {manifest_path}")
@@ -146,8 +144,8 @@ class TileProjectConfig:
                     suites["icon_tabler_filled"][cp] = name
         return suites
 
-    def write_unified_icon_names(self) -> Path:
-        """Write build/metadata/unified_icon_names.json from docs/ICON_MANIFEST.md."""
+    def write_unified_icon_names(self, out_path: Path | None = None) -> Path:
+        """Write unified_icon_names.json from docs/ICON_MANIFEST.md."""
         parsed = self.parse_icon_manifest()
         vendor_map = {
             "icon_fa7": ["icon_fa7_solid", "icon_fa7_regular"],
@@ -169,33 +167,28 @@ class TileProjectConfig:
             by_cp[vendor] = v_cp
             by_name[vendor] = v_nm
 
-        out_path = self.repo_root / "build" / "metadata" / "unified_icon_names.json"
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(
-            json.dumps({"schema_version": "4.0.0", "by_codepoint": by_cp, "by_name": by_name}, indent=2),
+        target = out_path or (self.repo_root / "build" / "metadata" / "unified_icon_names.json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps({"schema_version": self.version, "by_codepoint": by_cp, "by_name": by_name}, indent=2),
             encoding="utf-8",
         )
-        return out_path
+        return target
+
+
+ProjectConfig = TileProjectConfig
 
 
 def load_config(repo_root: Path | None = None) -> TileProjectConfig:
-    """Load all SPEC-EPD-TILE-001 v2.0 configurations."""
+    """Load all v4.1.0 project configurations from config/."""
     root = (repo_root or REPO_ROOT).resolve()
     cfg_dir = root / "config"
     with (cfg_dir / "project.toml").open("rb") as f:
         project = tomllib.load(f)
 
-    recipe_path = cfg_dir / "recipe.yaml"
-    recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8")) if recipe_path.is_file() else {}
-    metrics_path = cfg_dir / "font_metrics.yaml"
-    metrics = yaml.safe_load(metrics_path.read_text(encoding="utf-8")) if metrics_path.is_file() else {}
     homoglyphs = yaml.safe_load((cfg_dir / "homoglyph_aliases.yaml").read_text(encoding="utf-8"))
     icon_tiers = yaml.safe_load((cfg_dir / "icon_tiers.yaml").read_text(encoding="utf-8"))
     icon_fallbacks = yaml.safe_load((cfg_dir / "icon_fallback_map.yaml").read_text(encoding="utf-8"))
-    overrides_path = cfg_dir / "tile_overrides.yaml"
-    tile_overrides = (
-        yaml.safe_load(overrides_path.read_text(encoding="utf-8")) if overrides_path.is_file() else {}
-    )
     icons_cfg = yaml.safe_load((cfg_dir / "icons.yaml").read_text(encoding="utf-8"))
 
     scope_path = cfg_dir / "unicode_scope.json"
@@ -207,12 +200,9 @@ def load_config(repo_root: Path | None = None) -> TileProjectConfig:
     return TileProjectConfig(
         repo_root=root,
         project=project,
-        recipe=recipe,
-        metrics=metrics,
         homoglyphs=homoglyphs,
         icon_tiers=icon_tiers,
         icon_fallbacks=icon_fallbacks,
-        tile_overrides=tile_overrides,
         icons_cfg=icons_cfg,
         excluded_codepoints=excluded,
     )

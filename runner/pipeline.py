@@ -16,6 +16,9 @@ from tools.emit_lvgl import (
     export_strike_vault,
     strike_glyphs_to_emitted_strike,
 )
+from tools.fw.epd_font_test_harness import emit_epd_font_test_harness
+from tools.fw.humid1_fw_emit import generate_scheme_headers
+from tools.fw.humid1_runtime import load_and_validate_hardware_scheme
 
 from runner.binpack_engine import extract_strike_parallel, summarize_strike
 from runner.config import TileProjectConfig
@@ -117,7 +120,7 @@ def _resolve_strike_targets(
     styles: list[str] | None,
 ) -> list[tuple[int, str]]:
     """Build ordered list of (cap_px, style) targets to compile."""
-    target_sizes = sizes or [int(x) for x in cfg.project["project"]["cap_heights_px"]]
+    target_sizes = sizes or cfg.cap_heights_px
     targets: list[tuple[int, str]] = []
     if styles is None:
         for sz in target_sizes:
@@ -127,10 +130,15 @@ def _resolve_strike_targets(
     else:
         for sz in target_sizes:
             for st in styles:
-                if st in ("bold", "italic") and sz >= 20:
-                    raise ValueError(f"Style '{st}' is only supported for micro-strikes (< 20 px), got {sz} px.")
                 targets.append((sz, st))
     return targets
+
+
+def _rel_posix(path: Path, root: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def run_build(
@@ -140,10 +148,11 @@ def run_build(
     codepoints: list[int] | None = None,
     emit_proofs: bool = True,
     max_workers: int | None = None,
+    out_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Execute the hybrid bin-pack pipeline and emit LVGL v9 C/H files, metrics, vault, and proofs."""
+    """Execute the hybrid bin-pack pipeline and emit LVGL v9 C/H files, headers, test app, metrics, vault, and proofs."""
     repo_root = cfg.repo_root
-    build_dir = repo_root / "build"
+    build_dir = (out_root or (repo_root / "build")).resolve()
     c_dir = build_dir / "c_arrays"
     metrics_dir = build_dir / "metrics"
     proofs_dir = build_dir / "proofs"
@@ -161,6 +170,7 @@ def run_build(
     targets = _resolve_strike_targets(cfg, sizes, styles)
     strikes: list[EmittedStrike] = []
     strike_reports: list[dict[str, Any]] = []
+    fw_entries: list[dict[str, Any]] = []
     total_rodata_bytes = 0
     total_glyphs_audited = 0
     total_failures = 0
@@ -202,6 +212,19 @@ def run_build(
             render_contact_sheet_png(emitted, failed_cps, proofs_dir / f"{sym}_4x.png")
 
         strikes.append(emitted)
+        fw_entries.append(
+            {
+                "sym_name": sym,
+                "family": emitted.family,
+                "style": emitted.style,
+                "size_px": emitted.size_px,
+                "line_height": emitted.line_height,
+                "glyph_count": len(emitted.glyphs),
+                "rodata_bytes": rodata_bytes,
+                "is_icon": False,
+                "sample_c_str": "23.5\\xc2\\xb0C 48%RH \\xc2\\xb10.1 0O 1Il|",
+            }
+        )
         strike_reports.append(
             {
                 "symbol": sym,
@@ -218,12 +241,19 @@ def run_build(
             }
         )
 
+    # Emit umbrella firmware headers (humid1_fonts.h, h1os_fonts.h) and on-device LVGL v9 test app
+    scheme_path = repo_root / "config" / "h1os_epd_v4.scheme.json"
+    scheme_cfg = json.loads(scheme_path.read_text(encoding="utf-8")) if scheme_path.is_file() else {}
+    hw_spec = load_and_validate_hardware_scheme(scheme_cfg=scheme_cfg, repo_root=repo_root)
+    generate_scheme_headers(c_dir, [s.symbol_name for s in strikes], scheme_cfg)
+    emit_epd_font_test_harness(c_dir, fw_entries, scheme_cfg=scheme_cfg, hw_spec=hw_spec)
+
     vault_path = export_strike_vault(strikes, build_dir / "dist" / "humid1_epd_vault.json.gz")
-    icon_meta_path = cfg.write_unified_icon_names()
+    icon_meta_path = cfg.write_unified_icon_names(out_path=build_dir / "metadata" / "unified_icon_names.json")
 
     partition_bytes = int(cfg.project.get("hardware", {}).get("partition_bytes", 3_145_728))
     report: dict[str, Any] = {
-        "schema_version": "4.1.0",
+        "schema_version": cfg.version,
         "strikes_compiled": len(strikes),
         "total_glyphs_audited": total_glyphs_audited,
         "passed_glyphs": total_glyphs_audited - total_failures,
@@ -231,9 +261,9 @@ def run_build(
         "total_rodata_bytes": total_rodata_bytes,
         "partition_bytes": partition_bytes,
         "flash_budget_ok": total_rodata_bytes <= partition_bytes,
-        "vault_path": str(vault_path),
-        "icon_metadata_path": str(icon_meta_path),
+        "vault_path": _rel_posix(vault_path, repo_root),
+        "icon_metadata_path": _rel_posix(icon_meta_path, repo_root),
         "strikes": strike_reports,
     }
-    (build_dir / "audit_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (build_dir / "audit_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report

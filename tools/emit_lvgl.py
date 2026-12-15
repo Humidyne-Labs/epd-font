@@ -439,7 +439,7 @@ def export_strike_vault(strikes: list[EmittedStrike], out_path: Path) -> Path:
     """Serialize all compiled strikes into build/dist/humid1_epd_vault.json.gz."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     payload: dict[str, Any] = {
-        "schema_version": "4.0.0",
+        "schema_version": "4.1.0",
         "spec_id": "SPEC-EPD-TILE-001",
         "strikes": {},
     }

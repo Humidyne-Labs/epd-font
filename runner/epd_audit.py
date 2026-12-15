@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, label
 
-DESCENDER_CHARS: set[str] = set("gjpqy,;ç") | {
+DESCENDER_CHARS: set[str] = set("gjpqy,;ç|") | {
     chr(cp)
     for cp in (
         0x00E7, 0x00F0, 0x00FD, 0x00FE, 0x00FF,
@@ -31,11 +31,10 @@ PROFILE_B_MICRO_CHARS: set[str] = (
     | {chr(cp) for cp in range(0x2070, 0x20A0)}
     | {chr(cp) for cp in (0x00AA, 0x00B0, 0x00B2, 0x00B3, 0x00B7, 0x00B9, 0x00BA, 0x00AB, 0x00BB, 0x00BC, 0x00BD, 0x00BE)}
 )
+PROFILE_B_DENSE_MICRO_CHARS: set[str] = set("$%¢℉℃Θ⇔≈")
 CONFUSE_EXEMPT_PAIRS: set[tuple[str, str]] = {
     ("I", "l"), ("l", "I"),
     ("0", "O"), ("O", "0"),
-    (":", "∶"), ("∶", ":"),
-    ("Σ", "∑"), ("∑", "Σ"),
 }
 
 _STRUCT_4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], dtype=np.int32)

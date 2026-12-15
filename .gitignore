@@ -1,59 +1,19 @@
-# ==============================================================================
-# Humidyne Labs / Humiditron `epd-font` v3.0.0 Repository .gitignore
-# Track ONLY golden UFO masters, build scripts, configs, tests, and docs.
-# All generated build/distribution/debug/supplemental artifacts are ignored.
-# ==============================================================================
-
-# Python Virtual Environments & Bytecode
-.venv/
-venv/
-ENV/
+# Python bytecode & caches
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
-.mypy_cache/
 .ruff_cache/
-.mcp-vector-search/
-*.egg-info/
+.mypy_cache/
 
-# Generated Build, Proof & Distribution Output Directories
-build/
-dist/
-out/
+# Virtual environments
+.venv/
+venv/
 
-# Generated Compiled Fonts, Supplemental Bitmaps & Visual Debug Formats
-# (Golden masters live as UFO 3 .glif XML under masters/)
-*.ttf
-*.otf
-*.ttc
-*.woff
-*.woff2
-*.bdf
-*.afm
-*.pbm
-*.bpm
-*.pgm
-*.ppm
-*.json.gz
-
-# Backups, Archives & Upstream Donor Staging
-backups/
-assets/
-*.zip
-*.tar.gz
-*.tgz
-
-# OS & Editor Artifacts
+# OS & editor junk
 .DS_Store
 Thumbs.db
 *.swp
-*.swo
-*~
-.vscode/
-.idea/
-__MACOSX/
-
-# Junk Stuff
-/audit
-/font_raw
+/audit_code
+/build
+/dist

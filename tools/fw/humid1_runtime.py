@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-humid1_runtime.py (v3.0.0)
+humid1_runtime.py (v4.1.0)
 ==========================
 Pure-stdlib firmware runtime, hardware scheme validator, and license collector
 for `epd-font` ESP-IDF / CMake integration.
@@ -36,7 +36,7 @@ except ImportError:
         emit_epd_font_test_harness,
     )
 
-TOOL_VERSION = "4.0.0"
+TOOL_VERSION = "4.1.0"
 REPO_NAME = "epd-font"
 PROJECT_TAGLINE = "Movable Sub-Cells (Sigma-14 Tile-Grammar) 1-bit bi-level EPD typography system for LVGL v9+ embedded displays"
 PUBLIC_REPO_URL = "https://github.com/Humidyne-Labs/epd-font"

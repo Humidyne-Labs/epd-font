@@ -1,6 +1,6 @@
 # Matt, Here's How to Re-Export Virgin Upstream TTF/OTF Fonts to `.ufoz`
 
-If you want 100% untouched upstream geometry (no `v3.0` preconditioning edits), re-export directly from the virgin upstream `.ttf`/`.otf` files using the repo's built-in `extract_ttfont_to_ufo()` helper in [ufo_utils.py](file:///c:/Users/Matt/Documents/GitHub/epd-font/runner/ufo_utils.py). That automatically handles quadratic-to-cubic curve conversion (`ExactQu2CuSegmentPen`), AGL glyph naming, component flattening, and `fontinfo.plist` metrics.
+If you want 100% untouched upstream geometry (no `v3.0` preconditioning edits), re-export directly from the virgin upstream `.ttf`/`.otf` files using the repo's built-in `extract_ttfont_to_ufo()` helper in [ufo_utils.py](../runner/ufo_utils.py). That automatically handles quadratic-to-cubic curve conversion (`ExactQu2CuSegmentPen`), AGL glyph naming, component flattening, and `fontinfo.plist` metrics.
 
 ---
 

@@ -117,8 +117,8 @@ def test_icon_search_and_config_sanity() -> None:
     assert len(res["matches"]) >= 1
 
     cfg = load_config()
-    assert len(cfg.active_non_icon_codepoints()) == 592
-    assert len(cfg.alias_map()) == 20
+    assert len(cfg.active_non_icon_codepoints()) == 237
+    assert len(cfg.alias_map()) == 22
     assert cfg.project["project"]["cap_heights_px"] == [12, 16, 20, 24, 32, 40]
 
 

@@ -271,16 +271,20 @@ class HighResDonorAligner:
         dist_out = distance_transform_edt(~mask)
         sdf = dist_in - dist_out
 
+        is_micro_block = ch in PROFILE_B_MICRO_CHARS
         if cap_px < 20:
             t_native_hi = 2.0 * float(np.percentile(dist_in[mask], 75))
             micro_norm = {12: 1.975, 16: 1.95}
             micro_bold = {12: 2.50, 16: 2.90}
-            target_px = (
-                micro_bold.get(cap_px, 2.50 * (float(cap_px) / 12.0))
-                if bold
-                else micro_norm.get(cap_px, 1.975 * (float(cap_px) / 12.0))
-            )
-            min_d = (-3.6 if bold else -1.2) * (float(ss) / 8.0)
+            if is_micro_block:
+                target_px = 1.25 if bold else 1.05
+            else:
+                target_px = (
+                    micro_bold.get(cap_px, 2.50 * (float(cap_px) / 12.0))
+                    if bold
+                    else micro_norm.get(cap_px, 1.975 * (float(cap_px) / 12.0))
+                )
+            min_d = (-3.6 if bold else -1.6) * (float(ss) / 8.0)
             max_d = 2.0 * (float(ss) / 8.0)
             delta_hi = float(np.clip((t_native_hi - target_px * ss) * 0.5, min_d, max_d))
         else:
@@ -292,11 +296,14 @@ class HighResDonorAligner:
             )
             disp_norm = {20: 3.10, 24: 3.15, 32: 4.00, 40: 5.00}
             disp_bold = {20: 3.60, 24: 4.20, 32: 5.60, 40: 7.00}
-            target_px = (
-                disp_bold.get(cap_px, 0.175 * float(cap_px))
-                if bold
-                else disp_norm.get(cap_px, 0.125 * float(cap_px))
-            )
+            if is_micro_block:
+                target_px = max(1.0, round(float(cap_px) * 0.06, 2))
+            else:
+                target_px = (
+                    disp_bold.get(cap_px, 0.175 * float(cap_px))
+                    if bold
+                    else disp_norm.get(cap_px, 0.125 * float(cap_px))
+                )
             lim = 2.5 * float(ss) / 3.0
             raw_delta = (t_native_hi - target_px * ss) * 0.5
             if raw_delta > 0.0 and t_native_hi <= target_px * ss * 1.05:
@@ -473,32 +480,33 @@ def _solve_micro_cpsat(
     min_fg = 4 if bin_w >= 4 else 2
     model.add(sum(p_vars[y][x] for y in range(bin_h) for x in range(bin_w)) >= min_fg)
 
-    for y in range(1, bin_h - 1):
-        for x in range(1, bin_w - 1):
-            model.add_forbidden_assignments(
-                [p_vars[y][x], p_vars[y - 1][x], p_vars[y + 1][x], p_vars[y][x - 1], p_vars[y][x + 1]],
-                [(0, 1, 1, 1, 1)],
-            )
-            if x + 2 < bin_w:
+    if not allow_hairline:
+        for y in range(1, bin_h - 1):
+            for x in range(1, bin_w - 1):
                 model.add_forbidden_assignments(
-                    [
-                        p_vars[y][x], p_vars[y][x + 1],
-                        p_vars[y - 1][x], p_vars[y - 1][x + 1],
-                        p_vars[y + 1][x], p_vars[y + 1][x + 1],
-                        p_vars[y][x - 1], p_vars[y][x + 2],
-                    ],
-                    [(0, 0, 1, 1, 1, 1, 1, 1)],
+                    [p_vars[y][x], p_vars[y - 1][x], p_vars[y + 1][x], p_vars[y][x - 1], p_vars[y][x + 1]],
+                    [(0, 1, 1, 1, 1)],
                 )
-            if y + 2 < bin_h:
-                model.add_forbidden_assignments(
-                    [
-                        p_vars[y][x], p_vars[y + 1][x],
-                        p_vars[y - 1][x], p_vars[y + 2][x],
-                        p_vars[y][x - 1], p_vars[y + 1][x - 1],
-                        p_vars[y][x + 1], p_vars[y + 1][x + 1],
-                    ],
-                    [(0, 0, 1, 1, 1, 1, 1, 1)],
-                )
+                if x + 2 < bin_w:
+                    model.add_forbidden_assignments(
+                        [
+                            p_vars[y][x], p_vars[y][x + 1],
+                            p_vars[y - 1][x], p_vars[y - 1][x + 1],
+                            p_vars[y + 1][x], p_vars[y + 1][x + 1],
+                            p_vars[y][x - 1], p_vars[y][x + 2],
+                        ],
+                        [(0, 0, 1, 1, 1, 1, 1, 1)],
+                    )
+                if y + 2 < bin_h:
+                    model.add_forbidden_assignments(
+                        [
+                            p_vars[y][x], p_vars[y + 1][x],
+                            p_vars[y - 1][x], p_vars[y + 2][x],
+                            p_vars[y][x - 1], p_vars[y + 1][x - 1],
+                            p_vars[y][x + 1], p_vars[y + 1][x + 1],
+                        ],
+                        [(0, 0, 1, 1, 1, 1, 1, 1)],
+                    )
 
     core_blocks = [
         [model.new_bool_var(f"cb_{y}_{x}") for x in range(bin_w - 1)]
@@ -514,11 +522,7 @@ def _solve_micro_cpsat(
 
     in_core_vars: list[list[cp_model.IntVar]] = []
     non_core: list[list[cp_model.IntVar]] = []
-    if allow_hairline:
-        model.add(
-            sum(core_blocks[y][x] for y in range(bin_h - 1) for x in range(bin_w - 1)) >= 1
-        )
-    else:
+    if not allow_hairline:
         in_core_vars = [
             [model.new_bool_var(f"ic_{y}_{x}") for x in range(bin_w)]
             for y in range(bin_h)
@@ -551,39 +555,44 @@ def _solve_micro_cpsat(
                 if y + 1 < bin_h:
                     model.add_forbidden_assignments([non_core[y][x], non_core[y + 1][x]], [(1, 1)])
 
-    counter_vars: list[tuple[cp_model.IntVar, cp_model.IntVar, int]] = []
+    counter_vars: list[tuple[cp_model.IntVar, cp_model.IntVar, int, int]] = []
     obj_terms: list[cp_model.LinearExprT] = []
-    if hole_specs and bin_w >= 4:
+    if hole_specs and bin_w >= 3:
         x_intervals: list[cp_model.IntervalVar] = []
         y_intervals: list[cp_model.IntervalVar] = []
         for m, spec in enumerate(hole_specs):
-            ch_m = min(spec.target_h if use_tall_counters else 2, bin_h - 3)
-            cnt_x = model.new_int_var(1, bin_w - 3, f"cx_{m}")
+            use_1px_cnt = allow_hairline and not use_tall_counters and (int(np.sum(spec.mask)) <= 4 or bin_w <= 6)
+            cw_m = 1 if use_1px_cnt else 2
+            ch_m = 1 if use_1px_cnt else min(spec.target_h if use_tall_counters else 2, bin_h - 3)
+            if bin_w - cw_m - 1 < 1 or bin_h - ch_m - 1 < 1:
+                return None
+            cnt_x = model.new_int_var(1, bin_w - cw_m - 1, f"cx_{m}")
             cnt_y = model.new_int_var(1, bin_h - ch_m - 1, f"cy_{m}")
-            x_int = model.new_fixed_size_interval_var(cnt_x, 2, f"xi_{m}")
+            x_int = model.new_fixed_size_interval_var(cnt_x, cw_m, f"xi_{m}")
             y_int = model.new_fixed_size_interval_var(cnt_y, ch_m, f"yi_{m}")
             x_intervals.append(x_int)
             y_intervals.append(y_int)
-            counter_vars.append((cnt_x, cnt_y, ch_m))
+            counter_vars.append((cnt_x, cnt_y, cw_m, ch_m))
 
             dil_mask = binary_dilation(spec.mask, structure=[[0, 1, 0], [1, 1, 1], [0, 1, 0]])
             has_orig = bool(np.any(spec.mask))
+            min_overlap = 1 if use_1px_cnt else 2
 
             cand_coords = [
                 (y, x)
                 for y in range(1, bin_h - ch_m)
-                for x in range(1, bin_w - 2)
-                if int(np.sum(dil_mask[y:y + ch_m, x:x + 2])) >= 2
-                and (not has_orig or np.any(spec.mask[y:y + ch_m, x:x + 2]))
-                and float(np.max(cov[y:y + ch_m, x:x + 2])) <= 0.55
+                for x in range(1, bin_w - cw_m)
+                if int(np.sum(dil_mask[y:y + ch_m, x:x + cw_m])) >= min_overlap
+                and (not has_orig or np.any(spec.mask[y:y + ch_m, x:x + cw_m]))
+                and float(np.max(cov[y:y + ch_m, x:x + cw_m])) <= 0.55
             ]
             if not cand_coords:
                 cand_coords = [
                     (y, x)
                     for y in range(1, bin_h - ch_m)
-                    for x in range(1, bin_w - 2)
-                    if int(np.sum(dil_mask[y:y + ch_m, x:x + 2])) >= 2
-                    and float(np.max(cov[y:y + ch_m, x:x + 2])) <= 0.75
+                    for x in range(1, bin_w - cw_m)
+                    if int(np.sum(dil_mask[y:y + ch_m, x:x + cw_m])) >= min_overlap
+                    and float(np.max(cov[y:y + ch_m, x:x + cw_m])) <= 0.75
                 ]
             if not cand_coords:
                 return None
@@ -595,19 +604,19 @@ def _solve_micro_cpsat(
                 model.add(cnt_x == x).only_enforce_if(at)
                 model.add(cnt_y == y).only_enforce_if(at)
                 for dy in range(ch_m):
-                    for dx in range(2):
+                    for dx in range(cw_m):
                         model.add_implication(at, p_vars[y + dy][x + dx].negated())
-                above = [p_vars[ry][rx] for ry in range(y) for rx in (x, x + 1)]
-                below = [p_vars[ry][rx] for ry in range(y + ch_m, bin_h) for rx in (x, x + 1)]
+                above = [p_vars[ry][rx] for ry in range(y) for rx in range(x, x + cw_m)]
+                below = [p_vars[ry][rx] for ry in range(y + ch_m, bin_h) for rx in range(x, x + cw_m)]
                 left = [p_vars[ry][rx] for ry in range(y, y + ch_m) for rx in range(x)]
-                right = [p_vars[ry][rx] for ry in range(y, y + ch_m) for rx in range(x + 2, bin_w)]
+                right = [p_vars[ry][rx] for ry in range(y, y + ch_m) for rx in range(x + cw_m, bin_w)]
                 for ray in (above, below, left, right):
                     if ray:
                         model.add_bool_or([at.negated(), *ray])
                     else:
                         model.add(at == 0)
 
-                dist = abs(y + (ch_m - 1) * 0.5 - spec.hy) + abs(x + 0.5 - spec.hx)
+                dist = abs(y + (ch_m - 1) * 0.5 - spec.hy) + abs(x + (cw_m - 1) * 0.5 - spec.hx)
                 bonus = round(100.0 - 22.0 * dist)
                 obj_terms.append(bonus * at)
 
@@ -619,11 +628,14 @@ def _solve_micro_cpsat(
     if allow_hairline:
         for y in range(bin_h):
             for x in range(bin_w):
-                weight = round((float(cov[y, x]) - 0.40) * 100.0)
+                weight = round((float(cov[y, x]) - 0.42) * 100.0)
                 if aperture_mask is not None and aperture_mask[y, x]:
                     weight -= 75
                 if weight != 0:
                     obj_terms.append(weight * p_vars[y][x])
+        for y in range(bin_h - 1):
+            for x in range(bin_w - 1):
+                obj_terms.append(-18 * core_blocks[y][x])
     else:
         for y in range(bin_h):
             for x in range(bin_w):
@@ -672,8 +684,8 @@ def _solve_micro_cpsat(
             dtype=bool,
         )
         counters = [
-            CounterBox(x=int(solver.value(cx)), y=int(solver.value(cy)), w=2, h=ch_m)
-            for cx, cy, ch_m in counter_vars
+            CounterBox(x=int(solver.value(cx)), y=int(solver.value(cy)), w=cw_m, h=ch_m)
+            for cx, cy, cw_m, ch_m in counter_vars
         ]
         fails = audit_bitmap(bmp, allow_hairline=allow_hairline)
         bg_pad_h = np.pad(~bmp, 1, constant_values=True)
@@ -937,7 +949,11 @@ def hot_plug_1px(
     return out, plugs
 
 
-def _polish_display(bmp: np.ndarray, boundary_mask: np.ndarray | None = None) -> np.ndarray:
+def _polish_display(
+    bmp: np.ndarray,
+    boundary_mask: np.ndarray | None = None,
+    allow_hairline: bool = False,
+) -> np.ndarray:
     """Deterministic topology polish for >= 20 px SDF thresholded bitmaps."""
     out = bmp.copy()
     h, w = out.shape
@@ -959,41 +975,42 @@ def _polish_display(bmp: np.ndarray, boundary_mask: np.ndarray | None = None) ->
         )
         out[out & (ortho == 0)] = False
 
-        a, b = out[:-1, :-1], out[:-1, 1:]
-        c, d = out[1:, :-1], out[1:, 1:]
-        cores = a & b & c & d
-        core_mask = np.zeros_like(out)
-        core_mask[:-1, :-1] |= cores
-        core_mask[:-1, 1:] |= cores
-        core_mask[1:, :-1] |= cores
-        core_mask[1:, 1:] |= cores
-        non_core = out & ~core_mask
-        nc_labels, nc_count = connected_components(non_core, connectivity=4)
-        for cid in range(1, nc_count + 1):
-            comp = nc_labels == cid
-            if int(np.sum(comp)) >= 2:
-                ys, xs = np.where(comp)
-                for py, px in zip(ys, xs, strict=True):
-                    if py + 1 < h:
-                        out[py + 1, px] = True
-                    elif py - 1 >= 0:
-                        out[py - 1, px] = True
-                    if px + 1 < w:
-                        out[py, px + 1] = True
-                    elif px - 1 >= 0:
-                        out[py, px - 1] = True
+        if not allow_hairline:
+            a, b = out[:-1, :-1], out[:-1, 1:]
+            c, d = out[1:, :-1], out[1:, 1:]
+            cores = a & b & c & d
+            core_mask = np.zeros_like(out)
+            core_mask[:-1, :-1] |= cores
+            core_mask[:-1, 1:] |= cores
+            core_mask[1:, :-1] |= cores
+            core_mask[1:, 1:] |= cores
+            non_core = out & ~core_mask
+            nc_labels, nc_count = connected_components(non_core, connectivity=4)
+            for cid in range(1, nc_count + 1):
+                comp = nc_labels == cid
+                if int(np.sum(comp)) >= 2:
+                    ys, xs = np.where(comp)
+                    for py, px in zip(ys, xs, strict=True):
+                        if py + 1 < h:
+                            out[py + 1, px] = True
+                        elif py - 1 >= 0:
+                            out[py - 1, px] = True
+                        if px + 1 < w:
+                            out[py, px + 1] = True
+                        elif px - 1 >= 0:
+                            out[py, px - 1] = True
 
-        bg_pad = np.pad(~out, 1, constant_values=True)
-        bg_labels, bg_count = connected_components(bg_pad, connectivity=8)
-        for hid in range(2, bg_count + 1):
-            hole = bg_labels[1:-1, 1:-1] == hid
-            if not np.any(hole[:-1, :-1] & hole[:-1, 1:] & hole[1:, :-1] & hole[1:, 1:]):
-                out[hole] = True
+            bg_pad = np.pad(~out, 1, constant_values=True)
+            bg_labels, bg_count = connected_components(bg_pad, connectivity=8)
+            for hid in range(2, bg_count + 1):
+                hole = bg_labels[1:-1, 1:-1] == hid
+                if not np.any(hole[:-1, :-1] & hole[:-1, 1:] & hole[1:, :-1] & hole[1:, 1:]):
+                    out[hole] = True
 
         if boundary_mask is not None:
             out &= boundary_mask
 
-        if not audit_bitmap(out):
+        if not audit_bitmap(out, allow_hairline=allow_hairline):
             break
 
     return out
@@ -1057,7 +1074,7 @@ def solve_glyph_strike(
         tall_opts = (True, False) if has_tall else (False,)
 
         best: tuple[np.ndarray, list[CounterBox], list[str], int, str, np.ndarray] | None = None
-        is_profile_b_micro = cap_px < 16 and ch in PROFILE_B_MICRO_CHARS
+        is_profile_b_micro = ch in PROFILE_B_MICRO_CHARS
         sym_opts = (True, False) if is_symmetric else (False,)
         attempts: list[tuple[list[HoleSpec], bool, bool, np.ndarray | None, str, bool]] = []
         for k in range(len(hole_specs), -1, -1):
@@ -1157,18 +1174,23 @@ def solve_glyph_strike(
         )
 
     # Display strike (>= 20 px)
+    is_profile_b_micro = ch in PROFILE_B_MICRO_CHARS
     boundary_mask = cov >= 0.12
     cap_end = headroom_px + cap_px
     if ch in BASELINE_SITTING_CHARS:
         boundary_mask[cap_end:, :] = False
-    bmp = _polish_display(cov >= 0.48, boundary_mask=boundary_mask)
+    bmp = _polish_display(cov >= 0.48, boundary_mask=boundary_mask, allow_hairline=is_profile_b_micro)
     if ch in BASELINE_SITTING_CHARS:
         bmp[cap_end:, :] = False
-    if audit_bitmap(bmp):
-        bmp = _polish_display(bmp, boundary_mask=boundary_mask if ch in BASELINE_SITTING_CHARS else None)
+    if audit_bitmap(bmp, allow_hairline=is_profile_b_micro):
+        bmp = _polish_display(
+            bmp,
+            boundary_mask=boundary_mask if ch in BASELINE_SITTING_CHARS else None,
+            allow_hairline=is_profile_b_micro,
+        )
         if ch in BASELINE_SITTING_CHARS:
             bmp[cap_end:, :] = False
-    fails = audit_bitmap(bmp)
+    fails = audit_bitmap(bmp, allow_hairline=is_profile_b_micro)
 
     bg_pad = np.pad(~bmp, 1, constant_values=True)
     bg_labels, bg_cnt = connected_components(bg_pad, connectivity=8)
@@ -1198,10 +1220,11 @@ def solve_glyph_strike(
             is_baseline_sitting=(ch in BASELINE_SITTING_CHARS),
             expected_fg=expected_fg,
             is_symmetric=is_symmetric,
+            allow_hairline=is_profile_b_micro,
             min_cov=0.48,
             notch_min_cov=0.38,
         )
-        fails = audit_bitmap(bmp)
+        fails = audit_bitmap(bmp, allow_hairline=is_profile_b_micro)
         a, b = bmp[:-1, :-1], bmp[:-1, 1:]
         c, d = bmp[1:, :-1], bmp[1:, 1:]
         cores = a & b & c & d

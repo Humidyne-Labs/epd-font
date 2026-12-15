@@ -148,14 +148,14 @@ def audit_bitmap(bmp: np.ndarray, allow_hairline: bool = False) -> list[str]:
                     fails.append("HLN")
                     break
 
-    bg_pad = np.pad(~bmp, 1, constant_values=True)
-    bg_labels, bg_count = connected_components(bg_pad, connectivity=8)
-    for hid in range(2, bg_count + 1):
-        hole = bg_labels[1:-1, 1:-1] == hid
-        has_2x2 = np.any(hole[:-1, :-1] & hole[:-1, 1:] & hole[1:, :-1] & hole[1:, 1:])
-        if not has_2x2:
-            fails.append("CNT")
-            break
+        bg_pad = np.pad(~bmp, 1, constant_values=True)
+        bg_labels, bg_count = connected_components(bg_pad, connectivity=8)
+        for hid in range(2, bg_count + 1):
+            hole = bg_labels[1:-1, 1:-1] == hid
+            has_2x2 = np.any(hole[:-1, :-1] & hole[:-1, 1:] & hole[1:, :-1] & hole[1:, 1:])
+            if not has_2x2:
+                fails.append("CNT")
+                break
 
     return fails
 

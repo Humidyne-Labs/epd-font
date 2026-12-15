@@ -48,14 +48,13 @@ from runner.config import load_config
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="epd_font_cli",
-        description="epd-font v4.0.0 — Movable Sub-Cells (SPEC-EPD-TILE-001 v2.0) EPD Typography Pipeline",
+        description="epd-font v4.1.0 — Hybrid SDF + Dual-Bin CP-SAT EPD Typography Pipeline",
     )
     parser.add_argument("--check-env", action="store_true", help="Verify Python 3.12 .venv isolation and exit")
-    parser.add_argument("--scales", type=str, default=None, help="Comma-separated scale subset (1x,1.5x,2x)")
-    parser.add_argument("--modifiers", type=str, default=None, help="Comma-separated modifiers (sans,condensed,mono,terminus)")
-    parser.add_argument("--styles", type=str, default=None, help="Comma-separated styles (normal,bold,italic,bold-italic)")
+    parser.add_argument("--sizes", type=str, default=None, help="Comma-separated cap heights in px (e.g. 12,16,20,24,32,40)")
+    parser.add_argument("--styles", type=str, default=None, help="Comma-separated styles (normal,bold,italic)")
     parser.add_argument("--codepoints", type=str, default=None, help="Optional comma-separated hex/dec codepoints for targeted build")
-    parser.add_argument("--max-solver-time", type=float, default=None, help="CP-SAT max solve time per glyph in seconds")
+    parser.add_argument("--workers", type=int, default=None, help="Max worker processes for parallel extraction")
     parser.add_argument("--dist-mode", choices=["vault", "c_arrays", "both"], default="both", help="Distribution artifact mode for `pack`")
     parser.add_argument("--dist-out", type=str, default=None, help="Optional output directory for `pack`")
     parser.add_argument("--no-zip", action="store_true", help="Stage distribution directory without creating a .zip archive")
@@ -78,12 +77,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         print(f"[+] Python: {sys.version.split()[0]} | sys.prefix: {sys.prefix}")
         print(f"[+] PYTHONNOUSERSITE={os.environ.get('PYTHONNOUSERSITE', '')}")
-        print("[+] All core Tile-Grammar (OR-Tools/SciPy/Skia/UFO/Pillow) packages verified.")
+        print("[+] All core Hybrid Bin-Pack (OR-Tools/SciPy/Skia/UFO/Pillow) packages verified.")
         return 0
 
     cfg = load_config(REPO_ROOT)
-    scales = [s.strip() for s in args.scales.split(",") if s.strip()] if args.scales else None
-    modifiers = [m.strip() for m in args.modifiers.split(",") if m.strip()] if args.modifiers else None
+    sizes = [int(s.strip(), 0) for s in args.sizes.split(",") if s.strip()] if args.sizes else None
     styles = [s.strip() for s in args.styles.split(",") if s.strip()] if args.styles else None
     codepoints = [int(c.strip(), 0) for c in args.codepoints.split(",") if c.strip()] if args.codepoints else None
 
@@ -93,14 +91,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         report = run_build(
             cfg,
-            scales=scales,
-            modifiers=modifiers,
+            sizes=sizes,
             styles=styles,
             codepoints=codepoints,
             emit_proofs=(cmd in ("proofs", "all")),
-            max_solver_time=args.max_solver_time,
+            max_workers=args.workers,
         )
-        print(f"[+] Build/Audit: {report['passed_glyphs']}/{report['total_glyphs_audited']} passed, failures={report['failure_count']}")
+        print(
+            f"[+] Build/Audit: {report['passed_glyphs']}/{report['total_glyphs_audited']} passed, "
+            f"failures={report['failure_count']}, rodata={report['total_rodata_bytes']:,} B"
+        )
         if cmd == "audit" and report["failure_count"] > 0:
             return 1
 

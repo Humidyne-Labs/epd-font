@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import pathops
+import skia
 import ufoLib2
 from fontTools.agl import UV2AGL
 from fontTools.pens.boundsPen import BoundsPen
@@ -61,25 +62,36 @@ def glyph_bounds(glyph: object, glyph_set: object | None = None) -> tuple[float,
     return pen.bounds
 
 
-def union_and_extremize_glyph(glyph: ufoLib2.objects.Glyph, round_coords: bool = True) -> None:
+def union_and_simplify_glyph(
+    glyph: ufoLib2.objects.Glyph,
+    glyph_set: object | None = None,
+    round_coords: bool = True,
+    clockwise: bool = False,
+) -> None:
     """
-    Flatten overlaps via skia-pathops union (clockwise outer / CCW inner winding),
-    insert curve extrema, and round coordinates to integers.
+    Decompose components (when glyph_set is provided), flatten overlaps via
+    skia-pathops simplify(), and round coordinates to integers.
+    Default clockwise=False follows the PostScript/CFF & UFO 3 cubic CCW-outer convention.
     """
     if not glyph.contours and not glyph.components:
         return
     p = pathops.Path()
-    pen = p.getPen()
-    glyph.draw(pen)
+    if glyph_set is not None:
+        rec = DecomposingRecordingPen(glyph_set)
+        glyph.draw(rec)
+        rec.replay(p.getPen())
+    else:
+        glyph.draw(p.getPen())
     if not any(True for _ in p.contours):
         return
-    # Winding: skia-pathops simplify() produces clean non-overlapping contours;
-    # enforce clockwise outer contour for TrueType/PostScript consistency.
-    simplified = pathops.simplify(p, clockwise=True)
+    simplified = pathops.simplify(p, clockwise=clockwise)
     glyph.clearContours()
     glyph.clearComponents()
     out_pen = RoundingSegmentPen(glyph.getPen()) if round_coords else glyph.getPen()
     simplified.draw(out_pen)
+
+
+union_and_extremize_glyph = union_and_simplify_glyph
 
 
 class ExactQu2CuSegmentPen:
@@ -262,6 +274,64 @@ def compile_designspace_to_vf_cached(ds_path: Path, cache_vf_path: Path) -> Path
     return cache_vf_path
 
 
+def _extract_authentic_metrics(
+    tt: TTFont,
+    target_upm: int,
+) -> tuple[int, int, int, int]:
+    """Compute scaled (ascender, descender, cap_height, x_height) from a TTFont."""
+    src_upm = int(tt["head"].unitsPerEm)
+    scale = float(target_upm) / float(src_upm)
+    os2 = tt.get("OS/2", None)
+    hhea = tt.get("hhea", None)
+    gset = tt.getGlyphSet()
+    cmap = tt.getBestCmap() or {}
+
+    def _measure_ymax(cp: int) -> float | None:
+        if cp not in cmap or cmap[cp] not in gset:
+            return None
+        bp = BoundsPen(gset)
+        gset[cmap[cp]].draw(bp)
+        return float(bp.bounds[3]) if bp.bounds is not None else None
+
+    asc_raw = getattr(os2, "sTypoAscender", None)
+    if asc_raw is None or asc_raw <= 0:
+        asc_raw = getattr(hhea, "ascent", None)
+    ascender = (
+        round(float(asc_raw) * scale)
+        if asc_raw is not None and asc_raw > 0
+        else round(780.0 * target_upm / 1000.0)
+    )
+
+    desc_raw = getattr(os2, "sTypoDescender", None)
+    if desc_raw is None or desc_raw >= 0:
+        desc_raw = getattr(hhea, "descent", None)
+    descender = (
+        round(float(desc_raw) * scale)
+        if desc_raw is not None and desc_raw < 0
+        else round(-220.0 * target_upm / 1000.0)
+    )
+
+    cap_raw = getattr(os2, "sCapHeight", None)
+    if cap_raw is None or cap_raw <= 0:
+        cap_raw = _measure_ymax(0x0048)  # 'H'
+    cap_height = (
+        round(float(cap_raw) * scale)
+        if cap_raw is not None and cap_raw > 0
+        else round(711.0 * target_upm / 1000.0)
+    )
+
+    xh_raw = getattr(os2, "sxHeight", None)
+    if xh_raw is None or xh_raw <= 0:
+        xh_raw = _measure_ymax(0x0078)  # 'x'
+    x_height = (
+        round(float(xh_raw) * scale)
+        if xh_raw is not None and xh_raw > 0
+        else round(528.0 * target_upm / 1000.0)
+    )
+
+    return ascender, descender, cap_height, x_height
+
+
 def extract_ttfont_to_ufo(
     tt: TTFont,
     family_name: str,
@@ -274,7 +344,18 @@ def extract_ttfont_to_ufo(
 ) -> ufoLib2.Font:
     """Extract a subset of codepoints from a TTFont into a clean cubic UFO 3."""
     ufo = ufoLib2.Font()
-    set_standard_fontinfo(ufo, family_name, style_name, upm=target_upm, italic_angle=italic_angle)
+    ascender, descender, cap_height, x_height = _extract_authentic_metrics(tt, target_upm)
+    set_standard_fontinfo(
+        ufo,
+        family_name,
+        style_name,
+        upm=target_upm,
+        ascender=ascender,
+        descender=descender,
+        cap_height=cap_height,
+        x_height=x_height,
+        italic_angle=italic_angle,
+    )
     ufo.features.text = default_features_fea()
 
     src_upm = int(tt["head"].unitsPerEm)
@@ -327,3 +408,37 @@ def rec_from_glyph(glyph: ufoLib2.objects.Glyph) -> RecordingPen:
     rec = RecordingPen()
     glyph.draw(rec)
     return rec
+
+
+class SkiaPathPen:
+    """Canonical fontTools pen adapter into skia.Path with lossless qCurveTo elevation."""
+
+    def __init__(self) -> None:
+        self.path = skia.Path()
+        self._q2c = ExactQu2CuSegmentPen(self)
+
+    def moveTo(self, pt: tuple[float, float]) -> None:
+        self._q2c._cur = pt
+        self.path.moveTo(float(pt[0]), float(pt[1]))
+
+    def lineTo(self, pt: tuple[float, float]) -> None:
+        self._q2c._cur = pt
+        self.path.lineTo(float(pt[0]), float(pt[1]))
+
+    def curveTo(self, *pts: tuple[float, float]) -> None:
+        if len(pts) == 3:
+            self._q2c._cur = pts[2]
+            self.path.cubicTo(
+                float(pts[0][0]), float(pts[0][1]),
+                float(pts[1][0]), float(pts[1][1]),
+                float(pts[2][0]), float(pts[2][1]),
+            )
+
+    def qCurveTo(self, *pts: tuple[float, float] | None) -> None:
+        self._q2c.qCurveTo(*pts)
+
+    def closePath(self) -> None:
+        self.path.close()
+
+    def endPath(self) -> None:
+        pass

@@ -120,14 +120,17 @@ class DonorRasterizer:
 
     def _find_glyph(self, cp: int, modifier: str = "sans") -> tuple[ufoLib2.Font, str] | None:
         order = [
-            "masters/mono/EPDMono-Upright-A.ufo" if modifier == "mono" else "masters/sans/EPDSans-Upright-Default.ufo",
-            "masters/symbols/Symbols-Regular.ufo",
-            "masters/terminus/ter-u16n.ufo",
+            "masters/mono/EPDMono-Upright-A.ufoz" if modifier == "mono" else "masters/sans/EPDSans-Upright-Default.ufoz",
+            "masters/symbols/Symbols-Regular.ufoz",
+            "masters/terminus/ter-u16n.ufoz",
         ]
         for rel in order:
             ufo_path = self.repo_root / rel
             if not ufo_path.exists():
-                continue
+                ufo_path = self.repo_root / rel.replace(".ufoz", ".ufo")
+                if not ufo_path.exists():
+                    continue
+                rel = rel.replace(".ufoz", ".ufo")
             ufo, idx = self._get_ufo(rel)
             if cp in idx:
                 return ufo, idx[cp]

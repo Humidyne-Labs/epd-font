@@ -42,7 +42,7 @@ class TileProjectConfig:
 
     @property
     def scales(self) -> list[str]:
-        return [str(s) for s in self.project["project"]["scales"]]
+        return [str(s) for s in self.project.get("project", {}).get("scales", [])]
 
     @property
     def modifiers(self) -> list[str]:
@@ -185,12 +185,17 @@ def load_config(repo_root: Path | None = None) -> TileProjectConfig:
     with (cfg_dir / "project.toml").open("rb") as f:
         project = tomllib.load(f)
 
-    recipe = yaml.safe_load((cfg_dir / "recipe.yaml").read_text(encoding="utf-8"))
-    metrics = yaml.safe_load((cfg_dir / "font_metrics.yaml").read_text(encoding="utf-8"))
+    recipe_path = cfg_dir / "recipe.yaml"
+    recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8")) if recipe_path.is_file() else {}
+    metrics_path = cfg_dir / "font_metrics.yaml"
+    metrics = yaml.safe_load(metrics_path.read_text(encoding="utf-8")) if metrics_path.is_file() else {}
     homoglyphs = yaml.safe_load((cfg_dir / "homoglyph_aliases.yaml").read_text(encoding="utf-8"))
     icon_tiers = yaml.safe_load((cfg_dir / "icon_tiers.yaml").read_text(encoding="utf-8"))
     icon_fallbacks = yaml.safe_load((cfg_dir / "icon_fallback_map.yaml").read_text(encoding="utf-8"))
-    tile_overrides = yaml.safe_load((cfg_dir / "tile_overrides.yaml").read_text(encoding="utf-8"))
+    overrides_path = cfg_dir / "tile_overrides.yaml"
+    tile_overrides = (
+        yaml.safe_load(overrides_path.read_text(encoding="utf-8")) if overrides_path.is_file() else {}
+    )
     icons_cfg = yaml.safe_load((cfg_dir / "icons.yaml").read_text(encoding="utf-8"))
 
     scope_path = cfg_dir / "unicode_scope.json"

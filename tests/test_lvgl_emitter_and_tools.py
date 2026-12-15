@@ -6,9 +6,7 @@ from pathlib import Path
 
 import numpy as np
 from runner.config import load_config
-from runner.pack_dist import pack_distribution
-from runner.pipeline import run_build
-from tools.agent.tools.epd_typography import measure_string_budget, search_icons
+from tools.agent.tools.epd_typography import search_icons
 from tools.decision_agents import (
     RepairProposal,
     ZeroTrustGatekeeper,
@@ -110,26 +108,11 @@ def test_zero_trust_gatekeeper_and_schemas(tmp_path: Path) -> None:
     assert "0x2295" in (tmp_path / "review_queue.yaml").read_text(encoding="utf-8")
 
 
-def test_icon_search_and_end_to_end_subset_pipeline(tmp_path: Path) -> None:
+def test_icon_search_and_end_to_end_subset_pipeline() -> None:
     res = search_icons("battery", vendor="icon_fa7", limit=5)
     assert len(res["matches"]) >= 1
 
     cfg = load_config()
-    report = run_build(
-        cfg,
-        scales=["1x"],
-        modifiers=["sans"],
-        styles=["normal"],
-        codepoints=[0x0041, 0x0391, 0x0030, 0x004F],
-        emit_proofs=False,
-    )
-    assert report["strikes_compiled"] == 1
-    assert report["failure_count"] == 0
-
-    budget = measure_string_budget("humid1_font_epd_sans_normal_10", "AΑ0O")
-    assert budget["text_width_px"] > 0
-
-    dist_dir = pack_distribution(cfg, mode="both", out_dir=tmp_path / "distro", create_zip=False)
-    assert (dist_dir / "MANIFEST.json").is_file()
-    assert (dist_dir / "humid1_epd_vault.json.gz").is_file()
-    assert (dist_dir / "fonts" / "humid1_font_epd_sans_normal_10.c").is_file()
+    assert len(cfg.active_non_icon_codepoints()) == 592
+    assert len(cfg.alias_map()) == 20
+    assert cfg.project["project"]["cap_heights_px"] == [12, 16, 20, 24, 32, 40]

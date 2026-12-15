@@ -18,11 +18,15 @@ aliases:
   "0x0050": ["0x03A1"] # P / Ρ
   "0x0054": ["0x03A4"] # T / Τ
   "0x0058": ["0x03A7"] # X / Χ
+  "0x0059": ["0x03A5"] # Y / Υ
 
-  # Unit / Symbol pairs (3 pairs)
+  # Unit / Symbol pairs (6 pairs)
   "0x00B5": ["0x03BC"] # µ / μ
   "0x2126": ["0x03A9"] # Ω / Ω
   "0x002D": ["0x2212"] # - / −
+  "0x006F": ["0x03BF"] # o / ο
+  "0x007C": ["0x2223"] # | / ∣
+  "0x003A": ["0x2236"] # : / ∶
 
 # Non-aliased confusable pairs that must maintain >= min_hamming_px (4 px) separation
 anti_confusable_pairs:

@@ -53,3 +53,7 @@ Thumbs.db
 .vscode/
 .idea/
 __MACOSX/
+
+# Junk Stuff
+/audit
+/font_raw

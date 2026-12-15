@@ -56,7 +56,7 @@ def test_profile_b_and_c_rules() -> None:
 def test_homoglyph_aliases_and_anti_confusables() -> None:
     cfg = load_config()
     amap = cfg.alias_map()
-    assert len(amap) == 16
+    assert len(amap) == 20
     assert amap[0x0391] == 0x0041  # Greek Alpha -> Latin A
     assert amap[0x03A9] == 0x2126  # Omega -> Ohm
 

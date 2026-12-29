@@ -1,0 +1,23 @@
+{
+  "schema_version": "5.0.0",
+  "hw_id": "esp32s3_n8r8_ssd1681",
+  "chip": "ESP32-S3-N8R8",
+  "flash_budget_bytes": 3145728,
+  "display": {
+    "panel": "Waveshare 1.54in V2 Monochrome EPD (SSD1681)",
+    "width_px": 200,
+    "height_px": 200,
+    "dpi": 188.15,
+    "safe_margin_px": 6,
+    "usable_width_px": 188,
+    "usable_height_px": 188,
+    "bpp": 1,
+    "lvgl_color_format": "LV_COLOR_FORMAT_I1",
+    "lvgl_min_version": "9.6.0"
+  },
+  "stem_contract": {
+    "normal_min_vertical_px": 2,
+    "bold_min_vertical_px": 3,
+    "min_horizontal_px": 1
+  }
+}

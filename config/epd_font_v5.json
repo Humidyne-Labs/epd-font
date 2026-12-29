@@ -1,0 +1,99 @@
+{
+  "schema_version": "5.0.0",
+  "pack_id": "h1os_epd_v5",
+  "spdx_license": "MIT AND OFL-1.1 AND CC-BY-4.0 AND ISC",
+  "project_license_file": "LICENSE",
+  "description": "H1OS v5.0.0 1-BPP EPD Font Pack: Anisotropic Hybrid SDF + Surgical CP-SAT (2px Normal / 3px Bold @ >=14px), Terminus 12px Bold, and Tier-1 UI Icons.",
+  "hardware_config": "config/esp32s3_n8r8_hw.json",
+  "icons_config": "config/icons_tier1.json",
+  "output": {
+    "symbol_prefix": "h1os_font_",
+    "primary_header": "h1os_fonts.h",
+    "compat_header": "humid1_fonts.h",
+    "dist_dir": "dist/h1os_epd_v5"
+  },
+  "iosevka_master": {
+    "plan_name": "EPDSans23",
+    "family": "EPD Sans 23",
+    "spdx_license": "OFL-1.1",
+    "license_file": "masters/licenses/OFL-Iosevka.txt",
+    "spacing": "quasi-proportional-extension-only",
+    "width_shape": 650,
+    "regular_weight": 600,
+    "bold_weight": 900,
+    "italic_angle": 8.5,
+    "italic_shape": "oblique",
+    "cap": 820,
+    "ascender": 820,
+    "x_height": 620,
+    "leading": 1140,
+    "var_zero": "slashed",
+    "var_eight": "two-circles",
+    "var_a": "double-storey-serifless",
+    "var_g": "single-storey-flat-hook-serifless",
+    "var_w": "rounded-vertical-sides-serifless",
+    "var_percent": "dots"
+  },
+  "anisotropic_kx_8x": {
+    "Regular": 5,
+    "Bold": 9,
+    "Italic": 7
+  },
+  "strikes": [
+    {
+      "family": "epd_sans",
+      "source": "iosevka",
+      "style": "normal",
+      "sizes": [14, 16, 20, 24, 32]
+    },
+    {
+      "family": "epd_sans",
+      "source": "iosevka",
+      "style": "bold",
+      "sizes": [14, 16, 20, 24, 32]
+    },
+    {
+      "family": "epd_sans",
+      "source": "iosevka",
+      "style": "italic",
+      "sizes": [14, 16, 20]
+    },
+    {
+      "family": "terminus",
+      "source": "bdf",
+      "style": "bold",
+      "bdf_path": "masters/terminus/ter-u12b.bdf",
+      "spdx_license": "OFL-1.1",
+      "license_file": "masters/licenses/OFL-Terminus.txt",
+      "sizes": [12]
+    },
+    {
+      "family": "icon_fa7",
+      "source": "icons",
+      "suite_id": "icon_fa7_solid",
+      "style": "solid",
+      "sizes": [14, 16, 20, 24]
+    },
+    {
+      "family": "icon_lucide",
+      "source": "icons",
+      "suite_id": "icon_lucide_regular",
+      "style": "regular",
+      "sizes": [14, 16, 20, 24]
+    }
+  ],
+  "semantic_roles": {
+    "H1OS_FONT_UI_MICRO": "h1os_font_terminus_bold_12",
+    "H1OS_FONT_UI_BODY": "h1os_font_epd_sans_normal_14",
+    "H1OS_FONT_UI_BODY_BOLD": "h1os_font_epd_sans_bold_14",
+    "H1OS_FONT_UI_EMPHASIS": "h1os_font_epd_sans_italic_14",
+    "H1OS_FONT_UI_SUBTITLE": "h1os_font_epd_sans_bold_16",
+    "H1OS_FONT_UI_TITLE": "h1os_font_epd_sans_bold_20",
+    "H1OS_FONT_TELEMETRY_SM": "h1os_font_epd_sans_normal_16",
+    "H1OS_FONT_TELEMETRY_MD": "h1os_font_epd_sans_bold_24",
+    "H1OS_FONT_TELEMETRY_LG": "h1os_font_epd_sans_bold_32",
+    "H1OS_FONT_ICON_SM": "h1os_font_icon_fa7_solid_14",
+    "H1OS_FONT_ICON_MD": "h1os_font_icon_fa7_solid_16",
+    "H1OS_FONT_ICON_LG": "h1os_font_icon_fa7_solid_24"
+  }
+}

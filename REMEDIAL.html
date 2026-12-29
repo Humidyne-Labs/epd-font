@@ -407,7 +407,7 @@
           <span>13 EPDSans + 1 Terminus + 8 Icon</span>
         </div>
         <div class="kpi">
-          <strong>70,355 B</strong>
+          <strong>70,384 B</strong>
           <span>2.24% of 3,145,728 B flash budget</span>
         </div>
         <div class="kpi">
@@ -516,7 +516,7 @@ python -m epd_v5 --help</code></pre>
           <text x="799" y="126" text-anchor="middle" font-size="12" fill="#cbd5e1">22 LVGL v9.6+ .c/.h</text>
           <text x="799" y="146" text-anchor="middle" font-size="12" fill="#cbd5e1">h1os_fonts.h + CMake</text>
           <text x="799" y="166" text-anchor="middle" font-size="12" fill="#cbd5e1">NOTICE.txt + licenses/</text>
-          <text x="799" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#86efac">70,355 B (2.24% Flash)</text>
+          <text x="799" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#86efac">70,384 B (2.24% Flash)</text>
 
           <!-- Connectors -->
           <line x1="201" y1="49" x2="242" y2="49" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
@@ -660,7 +660,7 @@ python -m epd_v5 --help</code></pre>
           <line x1="608" y1="93" x2="635" y2="93" stroke="#475569" stroke-width="2" marker-end="url(#arrow3)"/>
           <line x1="750" y1="93" x2="777" y2="93" stroke="#475569" stroke-width="2" marker-end="url(#arrow3)"/>
 
-          <text x="692" y="156" text-anchor="middle" font-size="12" fill="#526071">Mix text + EPD_ICON_FA_* + EPD_ICON_LU_* in one LVGL label</text>
+          <text x="692" y="156" text-anchor="middle" font-size="12" fill="#526071">Mix text + EPD_ICON_FA_* + EPD_ICON_LUCIDE_* in one LVGL label</text>
         </svg>
         <figcaption>Figure 3: Stage 3 locks integer vertical alignment to eliminate baseline jitter; emitted strikes chain automatically to Tier-1 icons.</figcaption>
       </figure>
@@ -727,7 +727,7 @@ python -m epd_v5 --help</code></pre>
         <li>
           <strong>First Verified Run (Full 22-Strike LVGL Font Pack):</strong>
           <pre><code>python -m epd_v5 build-pack --ttf-dir "&lt;IOSEVKA_REPO&gt;/dist/EPDSans23/TTF-Unhinted"</code></pre>
-          <p>Writes <code>dist/h1os_epd_v5/</code> (<code>h1os_fonts.h</code>, <code>humid1_fonts.h</code>, 22 <code>.c</code>/<code>.h</code> pairs, <code>CMakeLists.txt</code>, <code>NOTICE.txt</code>, and <code>licenses/</code>). Total footprint is <code>70,355</code> bytes (<code>2.24%</code> of <code>3 MiB</code>).</p>
+          <p>Writes <code>dist/h1os_epd_v5/</code> (<code>h1os_fonts.h</code>, <code>humid1_fonts.h</code>, 22 <code>.c</code>/<code>.h</code> pairs, <code>CMakeLists.txt</code>, <code>NOTICE.txt</code>, and <code>licenses/</code>). Total footprint is <code>70,384</code> bytes (<code>2.24%</code> of <code>3 MiB</code>).</p>
         </li>
         <li>
           <strong>Visual Proof Inspection (<code>14 px</code> Production <code>hybrid_23</code> Mode):</strong>
@@ -754,6 +754,47 @@ python -m epd_v5 --help</code></pre>
           <pre><code>python -m epd_v5 build-pack \
   --ttf-dir "&lt;IOSEVKA_REPO&gt;/dist/EPDSans23/TTF-Unhinted" \
   --out-dir "build/pack_sandbox"</code></pre>
+        </li>
+        <li>
+          <strong>Run a 2-Stage Parametric Iosevka Canary Sweep (<code>sweep</code>):</strong>
+          <pre><code>python -m epd_v5 sweep \
+  --iosevka-repo "&lt;IOSEVKA_REPO&gt;" \
+  --out-dir "build/epd_v5_sweep" \
+  --size 14 \
+  --j-cmd 4</code></pre>
+          <p>Caches subsetted TTF candidates under <code>build/epd_v5_sweep/ttf_cache/</code>, ranks candidates in a CSV leaderboard, and saves a Top-5 contact sheet plus <code>winning_plan.toml</code>.</p>
+        </li>
+        <li>
+          <strong>Compare Rasterizer Backends Side-by-Side (<code>sdf</code>, <code>hybrid</code>, <code>hybrid_23</code>, <code>raw8x</code>, <code>raw8x_cpsat</code>, <code>cpsat</code>):</strong>
+          <pre><code>python -m epd_v5 sheets \
+  --ttf-dir "&lt;IOSEVKA_REPO&gt;/dist/EPDSans23/TTF-Unhinted" \
+  --out-dir "build/mode_compare_hybrid" \
+  --sizes 14 16 \
+  --mode hybrid</code></pre>
+        </li>
+        <li>
+          <strong>Wire the ESP32-S3 Font Bench &amp; Mixed Text/Icon Labels in Firmware (<code>firmware/esp32s3_font_bench/</code>):</strong>
+          <pre><code>#include "epd_font_bench.h"
+
+static epd_font_bench_t s_bench;
+
+static void my_epd_refresh(bool full_refresh, void *ctx) {
+    (void)ctx;
+    ssd1681_flush(full_refresh); /* Your panel flush routine */
+}
+
+void app_start_font_bench(void) {
+    epd_font_bench_config_t cfg = {
+        .root_screen = NULL,
+        .on_refresh_epd = my_epd_refresh,
+        .on_screen_changed = NULL,
+        .user_ctx = NULL,
+    };
+    ESP_ERROR_CHECK(epd_font_bench_init(&s_bench, &cfg));
+}
+
+/* Mix text + FA7 + Lucide icons in any single LVGL label via .fallback: */
+lv_label_set_text(lbl, EPD_ICON_FA_WIFI " " EPD_ICON_LUCIDE_CPU " 23.4\xc2\xb0""C");</code></pre>
         </li>
       </ol>
     </section>

@@ -17,7 +17,7 @@ Think of `epd-font` as a **precision stamp-maker for pure black-and-white e-pape
 2. **Threshold & Surgically Repair (`Stage 2 + Stage C`):** It turns the `8x` grid into a 1-bit bitmap and runs an automated shape check (**topology gate**). If every stem is intact and every loop is open, the letter passes immediately. Only broken letters go to a mathematical puzzle solver (**CP-SAT**, Constraint Programming Satisfiability) that flips the fewest possible pixels to reopen a closed loop or reconnect a detached dot.
 3. **Align, Kern & Export (`Stage 3 + LVGL Emitter`):** It locks every letter onto shared horizontal guide lines so baselines never bounce up and down, computes tight 1-bit letter-pair spacing (**silhouette kerning**), and writes ready-to-compile C files for **LVGL `>= 9.6.0`** on an ESP32-S3 (`200 x 200 px`, `188.15 DPI`).
 
-**The Single Most Important Rule:** Every compiled strike at `>= 14 px` must uphold the **Hard Stem Contract** (`>= 2 px` vertical stems on Normal/Italic, `>= 3 px` on Bold, `>= 1 px` horizontal crossbars), and the entire 22-strike font pack must fit inside the `3,145,728`-byte (`3 MiB`) ESP32-S3 flash `.rodata` budget (currently `70,355` bytes, or `2.24%`).
+**The Single Most Important Rule:** Every compiled strike at `>= 14 px` must uphold the **Hard Stem Contract** (`>= 2 px` vertical stems on Normal/Italic, `>= 3 px` on Bold, `>= 1 px` horizontal crossbars), and the entire 22-strike font pack must fit inside the `3,145,728`-byte (`3 MiB`) ESP32-S3 flash `.rodata` budget (currently `70,384` bytes, or `2.24%`).
 
 ## 2. Prerequisites, Toolchain & Environment Setup
 
@@ -103,7 +103,7 @@ A complete H1OS pack combines three sources into one ESP-IDF component (`dist/h1
 - **Terminus BDF:** `12 px` `bold` parsed bit-for-bit with zero resampling
 - **Tier-1 UI Icons:** Font Awesome 7 Solid (53 icons) and Lucide Regular (37 icons) at `14, 16, 20, 24 px`
 
-Every text font automatically links its LVGL `.fallback` pointer to the nearest-size FA7 Solid strike, which in turn falls back to the nearest-size Lucide Regular strike. That lets firmware mix text and icon macros (`EPD_ICON_FA_*`, `EPD_ICON_LU_*`) in a single LVGL label.
+Every text font automatically links its LVGL `.fallback` pointer to the nearest-size FA7 Solid strike, which in turn falls back to the nearest-size Lucide Regular strike. That lets firmware mix text and icon macros (`EPD_ICON_FA_*`, `EPD_ICON_LUCIDE_*`) in a single LVGL label.
 
 ## 5. Operator Reference (CLI Subcommands, Flags & Config Knobs)
 
@@ -143,7 +143,7 @@ Run all commands as `python -m epd_v5 <subcommand> [flags]`.
    ```bash
    python -m epd_v5 build-pack --ttf-dir "<IOSEVKA_REPO>/dist/EPDSans23/TTF-Unhinted"
    ```
-   *Expected output:* Prints per-strike admission counts, glyph/kern counts, and `.rodata` bytes, then writes `dist/h1os_epd_v5/` (`h1os_fonts.h`, `humid1_fonts.h`, 22 `.c`/`.h` pairs, `CMakeLists.txt`, `NOTICE.txt`, and `licenses/`). Total footprint is `70,355` bytes (`2.24%` of `3 MiB`).
+   *Expected output:* Prints per-strike admission counts, glyph/kern counts, and `.rodata` bytes, then writes `dist/h1os_epd_v5/` (`h1os_fonts.h`, `humid1_fonts.h`, 22 `.c`/`.h` pairs, `CMakeLists.txt`, `NOTICE.txt`, and `licenses/`). Total footprint is `70,384` bytes (`2.24%` of `3 MiB`).
 
 2. **Visual Proof Inspection (`14 px` Production `hybrid_23` Mode):**
    ```bash
@@ -176,6 +176,53 @@ Run all commands as `python -m epd_v5 <subcommand> [flags]`.
    python -m epd_v5 build-pack \
      --ttf-dir "<IOSEVKA_REPO>/dist/EPDSans23/TTF-Unhinted" \
      --out-dir "build/pack_sandbox"
+   ```
+
+6. **Run a 2-Stage Parametric Iosevka Canary Sweep (`sweep`):**
+   ```bash
+   python -m epd_v5 sweep \
+     --iosevka-repo "<IOSEVKA_REPO>" \
+     --out-dir "build/epd_v5_sweep" \
+     --size 14 \
+     --j-cmd 4
+   ```
+   *Expected output:* Caches subsetted TTF candidates under `build/epd_v5_sweep/ttf_cache/`, ranks candidates in a CSV leaderboard, and saves a Top-5 contact sheet plus `winning_plan.toml`.
+
+7. **Compare Rasterizer Backends Side-by-Side (`sdf`, `hybrid`, `hybrid_23`, `raw8x`, `raw8x_cpsat`, `cpsat`):**
+   ```bash
+   python -m epd_v5 sheets \
+     --ttf-dir "<IOSEVKA_REPO>/dist/EPDSans23/TTF-Unhinted" \
+     --out-dir "build/mode_compare_hybrid" \
+     --sizes 14 16 \
+     --mode hybrid
+   ```
+
+8. **Wire the ESP32-S3 Font Bench & Mixed Text/Icon Labels in Firmware (`firmware/esp32s3_font_bench/`):**
+   Copy `dist/h1os_epd_v5/` and `firmware/esp32s3_font_bench/` into your ESP-IDF project's `components/` directory, then initialize in task context:
+   ```c
+   #include "epd_font_bench.h"
+
+   static epd_font_bench_t s_bench;
+
+   static void my_epd_refresh(bool full_refresh, void *ctx) {
+       (void)ctx;
+       ssd1681_flush(full_refresh); /* Your panel flush routine */
+   }
+
+   void app_start_font_bench(void) {
+       epd_font_bench_config_t cfg = {
+           .root_screen = NULL,
+           .on_refresh_epd = my_epd_refresh,
+           .on_screen_changed = NULL,
+           .user_ctx = NULL,
+       };
+       ESP_ERROR_CHECK(epd_font_bench_init(&s_bench, &cfg));
+       /* Bind GPIO button tasks to epd_font_bench_btn_next_cb(&s_bench) / _prev_cb(&s_bench) */
+   }
+   ```
+   Mix text and both Tier-1 icon sets in a single LVGL label via the native `.fallback` chain:
+   ```c
+   lv_label_set_text(lbl, EPD_ICON_FA_WIFI " " EPD_ICON_LUCIDE_CPU " 23.4\xc2\xb0""C");
    ```
 
 ## 7. Troubleshooting & Quick Fixes

@@ -1,10 +1,12 @@
-# `masters/` — Preserved Donor UFO 3 Assets & SPDX Licenses
+# `masters/` — Native Font Masters & SPDX License Archive
 
-In `epd-font` v4.1.0 (Hybrid SDF + Dual-Bin CP-SAT), `masters/` serves as the preserved high-resolution donor silhouette corpus for `runner/binpack_engine.py` (`HighResDonorAligner`) and complete upstream SPDX license archive:
+In `epd-font` v5.0.0, `masters/` holds the native bitmap and icon source fonts consumed by `epd_v5/bitmap_source.py` along with the upstream SPDX license texts bundled into `dist/h1os_epd_v5/licenses/` by `epd_v5/pack.py`:
 
-- `sans/` — Proportional & condensed Roboto Flex UFO 3 masters (`OFL-RobotoFlex.txt`).
-- `mono/` — Monospace Recursive UFO 3 masters (`OFL-Recursive.txt`).
-- `symbols/` — DejaVu / STIX Two scientific & math symbol UFO 3 masters (`LICENSE-DejaVu.txt`, `OFL-STIXTwo.txt`).
-- `terminus/` — Terminus bitmap-contour UFO 3 masters (`OFL-Terminus.txt`).
-- `icons/` — 8 PUA icon UFO 3 masters across Font Awesome 7, Lucide, Phosphor, and Tabler (`LICENSE-*.txt`).
-- `licenses/` — Complete upstream SPDX license texts packaged into `dist/`.
+- `terminus/ter-u12b.bdf` — Native Terminus 12 px Bold BDF bitmap master (parsed bit-exact with zero resampling).
+- `icons/fa7_solid.otf` — Font Awesome 7 Solid master (53 core Tier-1 UI icons configured in `config/icons_tier1.json`).
+- `icons/lucide.ttf` — Lucide Regular master (37 core Tier-1 UI icons configured in `config/icons_tier1.json`).
+- `licenses/` — Upstream SPDX license texts copied into every compiled font pack:
+  - `OFL-Iosevka.txt`
+  - `OFL-Terminus.txt`
+  - `LICENSE-FontAwesome7.txt`
+  - `LICENSE-Lucide.txt`

@@ -2,35 +2,62 @@
 
 from __future__ import annotations
 
+__all__ = [
+    "CutType",
+    "GateResult",
+    "GateStatus",
+    "LazyCut",
+    "TopologyTarget",
+    "count_topology",
+    "evaluate_topology",
+    "verify_bold_ink_ratio",
+]
+
 from dataclasses import dataclass
 from enum import Enum
+from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
 
 from epd_v5.config import MAX_BOLD_INK_RATIO, MIN_BOLD_INK_RATIO
 
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
+
+COUNTER_OPEN_COV_THRESHOLD = 0.20
+COUNTER_RIM_COV_THRESHOLD = 0.15
+MIN_ISLAND_COMPONENTS = 2
+
 
 class CutType(Enum):
+    """Constraint polarity for a lazy topological cut fed back to CP-SAT."""
+
     EXCLUSION = "EXCLUSION"  # sum(x[p] for p in pixels) <= |pixels| - 1
     INCLUSION = "INCLUSION"  # sum(x[p] for p in pixels) >= 1
 
 
 class GateStatus(Enum):
+    """Admission outcome from the Stage C topological verification gate."""
+
     ADMITTED = "ADMITTED"
     REJECTED_COUNTER = "REJECTED_COUNTER"
     REJECTED_ISLAND = "REJECTED_ISLAND"
     REJECTED_EMPTY = "REJECTED_EMPTY"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class LazyCut:
+    """Single no-good or inclusion cut over a set of candidate grid pixels."""
+
     cut_type: CutType
     pixels: frozenset[tuple[int, int]]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class GateResult:
+    """Topological gate evaluation result with optional lazy cut for re-solving."""
+
     status: GateStatus
     c_fg: int
     c_bg: int
@@ -38,7 +65,20 @@ class GateResult:
     lazy_cut: LazyCut | None = None
 
 
-def count_topology(bmp: np.ndarray) -> tuple[int, int, np.ndarray, np.ndarray]:
+@dataclass(frozen=True, slots=True)
+class TopologyTarget:
+    """Target topological invariants for Stage C admission."""
+
+    expected_fg: int
+    min_bg_holes: int
+    donor_hole_masks: tuple[NDArray[np.float32], ...]
+    min_counter_area_px: int = 2
+    max_bg_holes: int | None = None
+
+
+def count_topology(
+    bmp: NDArray[np.uint8] | NDArray[np.bool_],
+) -> tuple[int, int, NDArray[np.int32], NDArray[np.int32]]:
     """Return (C_fg_8conn, C_bg_holes_4conn, fg_labels, hole_labels)."""
     u8 = (bmp > 0).astype(np.uint8)
     n_fg, fg_labels = cv2.connectedComponents(u8, connectivity=8)
@@ -54,21 +94,25 @@ def count_topology(bmp: np.ndarray) -> tuple[int, int, np.ndarray, np.ndarray]:
         inner_holes.astype(np.uint8), connectivity=4
     )
     c_bg = max(0, int(n_holes) - 1)
-    return c_fg, c_bg, fg_labels, hole_labels
+    return (
+        c_fg,
+        c_bg,
+        np.asarray(fg_labels, dtype=np.int32),
+        np.asarray(hole_labels, dtype=np.int32),
+    )
 
 
-def _counter_repair_cut(
-    bmp: np.ndarray,
-    w_obj: np.ndarray,
-    donor_hole_masks: tuple[np.ndarray, ...],
-    min_counter_area_px: int = 2,
-) -> LazyCut | None:
-    """Repair a missing or undersized (< min_counter_area_px) counter."""
-    # Pass 1: Look for a donor hole that is filled or has fewer than min_counter_area_px open pixels
+def _find_counter_exclusion_pixel(
+    bmp: NDArray[np.uint8],
+    w_obj: NDArray[np.int32],
+    donor_hole_masks: tuple[NDArray[np.float32], ...],
+    *,
+    min_counter_area_px: int,
+) -> tuple[int, int] | None:
     best_excl: tuple[int, int] | None = None
     best_excl_score = -1e9
     for h_cov in donor_hole_masks:
-        open_in_hole = int(np.sum((h_cov >= 0.20) & (bmp == 0)))
+        open_in_hole = int(np.sum((h_cov >= COUNTER_OPEN_COV_THRESHOLD) & (bmp == 0)))
         if open_in_hole >= min_counter_area_px:
             continue
         candidates = np.argwhere((h_cov > 0.0) & (bmp == 1))
@@ -81,24 +125,43 @@ def _counter_repair_cut(
             if score > best_excl_score:
                 best_excl_score = score
                 best_excl = (int(r), int(c))
+    return best_excl
 
-    if best_excl is not None:
-        return LazyCut(CutType.EXCLUSION, frozenset({best_excl}))
 
-    # Pass 2: Counter is leaking through a missing wall pixel -> seal highest-coverage rim pixel
+def _find_counter_rim_seal_pixel(
+    bmp: NDArray[np.uint8],
+    w_obj: NDArray[np.int32],
+    donor_hole_masks: tuple[NDArray[np.float32], ...],
+) -> tuple[int, int] | None:
     kernel = np.ones((3, 3), dtype=np.uint8)
     best_incl: tuple[int, int] | None = None
-    best_incl_w = -10**9
+    best_incl_w = -(10**9)
     for h_cov in donor_hole_masks:
-        core_u8 = (h_cov >= 0.15).astype(np.uint8)
+        core_u8 = (h_cov >= COUNTER_RIM_COV_THRESHOLD).astype(np.uint8)
         rim = cv2.dilate(core_u8, kernel, iterations=1).astype(bool) & (core_u8 == 0)
-        leak_candidates = np.argwhere(rim & (bmp == 0))
-        for r, c in leak_candidates:
+        for r, c in np.argwhere(rim & (bmp == 0)):
             val = int(w_obj[r, c])
             if val > best_incl_w:
                 best_incl_w = val
                 best_incl = (int(r), int(c))
+    return best_incl
 
+
+def _counter_repair_cut(
+    bmp: NDArray[np.uint8],
+    w_obj: NDArray[np.int32],
+    donor_hole_masks: tuple[NDArray[np.float32], ...],
+    *,
+    min_counter_area_px: int = 2,
+) -> LazyCut | None:
+    """Repair a missing or undersized (< min_counter_area_px) counter."""
+    best_excl = _find_counter_exclusion_pixel(
+        bmp, w_obj, donor_hole_masks, min_counter_area_px=min_counter_area_px
+    )
+    if best_excl is not None:
+        return LazyCut(CutType.EXCLUSION, frozenset({best_excl}))
+
+    best_incl = _find_counter_rim_seal_pixel(bmp, w_obj, donor_hole_masks)
     if best_incl is not None:
         return LazyCut(CutType.INCLUSION, frozenset({best_incl}))
 
@@ -106,10 +169,10 @@ def _counter_repair_cut(
 
 
 def _island_inclusion_cut(
-    bmp: np.ndarray, fg_labels: np.ndarray, c_fg: int
+    bmp: NDArray[np.uint8], fg_labels: NDArray[np.int32], c_fg: int
 ) -> LazyCut | None:
     """Emit a 1-px orthogonal separator slice adjacent to the smallest island."""
-    if c_fg < 2:
+    if c_fg < MIN_ISLAND_COMPONENTS:
         return None
     sizes = sorted((int(np.sum(fg_labels == i)), i) for i in range(1, c_fg + 1))
     small_id = sizes[0][1]
@@ -147,20 +210,22 @@ def _island_inclusion_cut(
 
 
 def _spurious_hole_cut(
-    bmp: np.ndarray,
-    w_obj: np.ndarray,
-    hole_labels: np.ndarray,
+    bmp: NDArray[np.uint8],
+    w_obj: NDArray[np.int32],
+    hole_labels: NDArray[np.int32],
+    *,
     c_bg: int,
-    donor_hole_masks: tuple[np.ndarray, ...],
+    donor_hole_masks: tuple[NDArray[np.float32], ...],
 ) -> LazyCut | None:
     """Emit an EXCLUSION cut on the weakest wall pixel closing a spurious (non-donor) hole."""
     h_cell, w_cell = bmp.shape
     u8 = (bmp > 0).astype(np.uint8)
     padded = np.pad(u8, 1, mode="constant", constant_values=0)
-    _, bg_labels = cv2.connectedComponents((1 - padded).astype(np.uint8), connectivity=4)
+    _, bg_labels = cv2.connectedComponents(
+        (1 - padded).astype(np.uint8), connectivity=4
+    )
     ext_mask = (bg_labels == int(bg_labels[0, 0]))[1:-1, 1:-1]
 
-    # Pick the hole with lowest donor overlap (tie-break: smallest area)
     donor_union = np.zeros_like(bmp, dtype=bool)
     for m in donor_hole_masks:
         donor_union |= m > 0.0
@@ -184,7 +249,6 @@ def _spurious_hole_cut(
             nr, nc = int(r) + dr, int(c) + dc
             if 0 <= nr < h_cell and 0 <= nc < w_cell and bmp[nr, nc]:
                 all_walls.append((nr, nc))
-                # Check if this wall pixel directly borders the exterior background
                 for er, ec in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                     xr, xc = nr + er, nc + ec
                     if not (0 <= xr < h_cell and 0 <= xc < w_cell) or ext_mask[xr, xc]:
@@ -194,95 +258,90 @@ def _spurious_hole_cut(
     candidates = list(dict.fromkeys(bridge_walls or all_walls))
     if not candidates:
         return None
-    # Snip the single weakest (lowest w_obj) bridge pixel closing the spurious hole
     weakest = min(candidates, key=lambda p: int(w_obj[p[0], p[1]]))
     return LazyCut(CutType.EXCLUSION, frozenset({weakest}))
 
 
 def evaluate_topology(
-    bmp: np.ndarray,
-    w_obj: np.ndarray,
-    expected_fg: int,
-    min_bg_holes: int,
-    donor_hole_masks: tuple[np.ndarray, ...],
-    min_counter_area_px: int = 2,
-    max_bg_holes: int | None = None,
+    bmp: NDArray[np.uint8],
+    w_obj: NDArray[np.int32],
+    target: TopologyTarget,
 ) -> GateResult:
     """Evaluate Stage C topological admission and emit a polarity-aware pixel lazy cut."""
     c_fg, c_bg, fg_labels, hole_labels = count_topology(bmp)
-    hole_areas = [int(np.sum(hole_labels == hid)) for hid in range(1, c_bg + 1)]
-    qualified_areas = [a for a in hole_areas if a >= min_counter_area_px]
+    qualified_areas: list[int] = []
+    for hid in range(1, c_bg + 1):
+        area = int(np.sum(hole_labels == hid))
+        if area >= target.min_counter_area_px:
+            qualified_areas.append(area)
     qualified_bg = len(qualified_areas)
-    min_area = min(qualified_areas) if qualified_areas else (0 if min_bg_holes > 0 else None)
+    min_area = (
+        min(qualified_areas)
+        if qualified_areas
+        else (0 if target.min_bg_holes > 0 else None)
+    )
 
-    spurious_ok = max_bg_holes is None or c_bg <= max_bg_holes
-    if c_fg == expected_fg and qualified_bg >= min_bg_holes and spurious_ok:
+    def _result(status: GateStatus, cut: LazyCut | None = None) -> GateResult:
         return GateResult(
-            GateStatus.ADMITTED,
+            status=status,
             c_fg=c_fg,
             c_bg=qualified_bg,
             min_counter_area_px=min_area,
+            lazy_cut=cut,
         )
 
-    if max_bg_holes is not None and c_bg > max_bg_holes:
-        cut = _spurious_hole_cut(bmp, w_obj, hole_labels, c_bg, donor_hole_masks)
-        return GateResult(
+    spurious_ok = target.max_bg_holes is None or c_bg <= target.max_bg_holes
+    if (
+        c_fg == target.expected_fg
+        and qualified_bg >= target.min_bg_holes
+        and spurious_ok
+    ):
+        return _result(GateStatus.ADMITTED)
+
+    if target.max_bg_holes is not None and c_bg > target.max_bg_holes:
+        return _result(
             GateStatus.REJECTED_COUNTER,
-            c_fg=c_fg,
-            c_bg=qualified_bg,
-            min_counter_area_px=min_area,
-            lazy_cut=cut,
+            _spurious_hole_cut(
+                bmp,
+                w_obj,
+                hole_labels,
+                c_bg=c_bg,
+                donor_hole_masks=target.donor_hole_masks,
+            ),
         )
-
-    if qualified_bg < min_bg_holes:
-        cut = _counter_repair_cut(
-            bmp, w_obj, donor_hole_masks, min_counter_area_px=min_counter_area_px
-        )
-        return GateResult(
+    if qualified_bg < target.min_bg_holes:
+        return _result(
             GateStatus.REJECTED_COUNTER,
-            c_fg=c_fg,
-            c_bg=qualified_bg,
-            min_counter_area_px=min_area,
-            lazy_cut=cut,
+            _counter_repair_cut(
+                bmp,
+                w_obj,
+                target.donor_hole_masks,
+                min_counter_area_px=target.min_counter_area_px,
+            ),
+        )
+    if c_fg > target.expected_fg:
+        return _result(
+            GateStatus.REJECTED_ISLAND, _island_inclusion_cut(bmp, fg_labels, c_fg)
         )
 
-    if c_fg > expected_fg:
-        cut = _island_inclusion_cut(bmp, fg_labels, c_fg)
-        return GateResult(
-            GateStatus.REJECTED_ISLAND,
-            c_fg=c_fg,
-            c_bg=qualified_bg,
-            min_counter_area_px=min_area,
-            lazy_cut=cut,
-        )
-
-    if 0 < c_fg < expected_fg:
+    if 0 < c_fg < target.expected_fg:
         active = np.argwhere(bmp == 1)
         if len(active) > 0:
-            worst_idx = int(np.argmin([w_obj[r, c] for r, c in active]))
-            r, c = active[worst_idx]
-            cut = LazyCut(CutType.EXCLUSION, frozenset({(int(r), int(c))}))
-            return GateResult(
+            r, c = active[int(np.argmin([w_obj[r, c] for r, c in active]))]
+            return _result(
                 GateStatus.REJECTED_ISLAND,
-                c_fg=c_fg,
-                c_bg=qualified_bg,
-                min_counter_area_px=min_area,
-                lazy_cut=cut,
+                LazyCut(CutType.EXCLUSION, frozenset({(int(r), int(c))})),
             )
 
     peak = np.unravel_index(int(np.argmax(w_obj)), w_obj.shape)
-    cut = LazyCut(CutType.INCLUSION, frozenset({(int(peak[0]), int(peak[1]))}))
-    return GateResult(
+    return _result(
         GateStatus.REJECTED_EMPTY,
-        c_fg=c_fg,
-        c_bg=qualified_bg,
-        min_counter_area_px=min_area,
-        lazy_cut=cut,
+        LazyCut(CutType.INCLUSION, frozenset({(int(peak[0]), int(peak[1]))})),
     )
 
 
 def verify_bold_ink_ratio(
-    regular_bitmaps: list[np.ndarray], bold_bitmaps: list[np.ndarray]
+    regular_bitmaps: list[NDArray[np.uint8]], bold_bitmaps: list[NDArray[np.uint8]]
 ) -> tuple[float, bool]:
     """Compute Bold/Regular active ink ratio and check rated bounds [1.15, 1.45]."""
     reg_ink = sum(int(np.sum(b > 0)) for b in regular_bitmaps)

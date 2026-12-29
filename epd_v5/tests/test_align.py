@@ -34,7 +34,8 @@ def test_aperture_mask_protects_open_bay_not_enclosed_hole() -> None:
 
     ap = compute_aperture_mask(hi, no_holes, cov_lo, ss=ss)
     # Interior of the U bay (rows 2..3, cols 2..3) must be protected
-    assert bool(ap[2, 2]) and bool(ap[2, 3])
+    assert bool(ap[2, 2])
+    assert bool(ap[2, 3])
     # Ink pixels must never be marked as apertures
     assert not bool(ap[4, 2])
 

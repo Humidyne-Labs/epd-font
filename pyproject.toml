@@ -1,6 +1,6 @@
 [project]
 name = "epd-font"
-version = "4.1.0"
+version = "5.0.0"
 description = "Hybrid SDF + Dual-Bin CP-SAT 1-bit bi-level EPD typography system for LVGL v9+ embedded displays"
 readme = "README.md"
 license = { text = "MIT" }
@@ -31,17 +31,44 @@ Repository = "https://github.com/Humidyne-Labs/epd-font"
 
 [tool.ruff]
 target-version = "py312"
-line-length = 120
-src = ["runner", "tests", "scripts", "tools"]
+line-length = 88
+src = ["epd_v5"]
+
+[tool.ruff.format]
+quote-style = "double"
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "D", "UP", "B", "SIM",
+    "C90", "PLR", "RET", "FBT", "TRY", "ASYNC", "TC",
+    "PERF", "PIE", "EXE", "PT", "LOG", "G", "RUF",
+    "S113", "S301",
+]
+ignore = ["E501"] # Delegated to ruff format
 
 [tool.ruff.lint.per-file-ignores]
-"tools/fw/*.py" = ["UP006", "UP035", "UP045", "BLE001", "S110", "RUF019", "RUF022", "RUF046", "RUF100", "PLR1730", "PIE810", "F541", "FURB166", "PLW1510"]
+"epd_v5/tests/**" = ["D103", "PLR2004"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-positional-args = 3
+max-returns = 6
+max-branches = 12
+max-statements = 40
 
 [tool.mypy]
 python_version = "3.12"
+strict = true
 ignore_missing_imports = true
 warn_unused_ignores = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["epd_v5/tests"]
 pythonpath = ["."]

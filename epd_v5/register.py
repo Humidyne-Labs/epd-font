@@ -2,23 +2,40 @@
 
 from __future__ import annotations
 
+__all__ = [
+    "BOWL_DESCENDERS",
+    "TALL_DESCENDERS",
+    "MetricLines",
+    "RegisteredGlyph",
+    "calibrate_metric_lines",
+    "compute_silhouette_kern",
+    "layout_line_positions",
+    "register_glyph",
+]
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 
+from epd_v5.bitmap_ops import trim_bitmap
 from epd_v5.config import (
     DESCENDER_GLYPHS,
     FLOATING_CENTER_GLYPHS,
     TOP_ALIGNED_GLYPHS,
     StyleSpec,
 )
-from epd_v5.solver import SolveResult
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
+
+    from epd_v5.solver import SolveResult
 
 BOWL_DESCENDERS: frozenset[str] = frozenset("gpqyµ")
 TALL_DESCENDERS: frozenset[str] = frozenset("Qj()[]{}|")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class MetricLines:
     """Locked integer vertical metric lines for one (size_px, style)."""
 
@@ -29,32 +46,33 @@ class MetricLines:
 
     @property
     def y_mid(self) -> int:
+        """Return the integer vertical midpoint between x-height and baseline."""
         return (self.y_x_top + self.y_baseline) // 2
 
     @property
     def line_height(self) -> int:
+        """Return the total vertical span from cap-top to descender-bottom inclusive."""
         return self.y_desc_bot - self.y_cap_top + 1
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class RegisteredGlyph:
     """Trimmed solved bitmap registered on locked integer MetricLines."""
 
     ch: str
-    bitmap: np.ndarray  # trimmed (box_h, box_w) uint8
-    y_top: int          # top row relative to y_cap_top = 0
+    bitmap: NDArray[np.uint8]  # trimmed (box_h, box_w) uint8
+    y_top: int  # top row relative to y_cap_top = 0
     box_w: int
     box_h: int
     advance_px: int
     admitted: bool
 
 
-def _trim_ink(bmp: np.ndarray) -> np.ndarray:
-    rows = np.where(bmp.any(axis=1))[0]
-    cols = np.where(bmp.any(axis=0))[0]
-    if len(rows) == 0 or len(cols) == 0:
+def _trim_ink(bmp: NDArray[np.uint8]) -> NDArray[np.uint8]:
+    trimmed, _, _ = trim_bitmap(bmp)
+    if trimmed.size == 0:
         return np.zeros((1, 1), dtype=np.uint8)
-    return bmp[int(rows.min()) : int(rows.max()) + 1, int(cols.min()) : int(cols.max()) + 1]
+    return trimmed
 
 
 def calibrate_metric_lines(
@@ -120,10 +138,20 @@ def register_glyph(
     )
 
 
+def _row_extrema(glyph: RegisteredGlyph, *, rightmost: bool) -> dict[int, int]:
+    extrema: dict[int, int] = {}
+    for r in range(glyph.box_h):
+        cols = np.where(glyph.bitmap[r] > 0)[0]
+        if len(cols) > 0:
+            extrema[glyph.y_top + r] = int(cols.max() if rightmost else cols.min())
+    return extrema
+
+
 def compute_silhouette_kern(
     left: RegisteredGlyph,
     right: RegisteredGlyph,
     target_gap_px: int,
+    *,
     max_tighten_px: int = 2,
 ) -> int:
     """Compute anti-CHK-safe 1-bpp optical kerning offset in [-max_tighten_px, 0].
@@ -134,18 +162,8 @@ def compute_silhouette_kern(
     if left.box_w == 0 or right.box_w == 0:
         return 0
 
-    left_rightmost: dict[int, int] = {}
-    for r in range(left.box_h):
-        cols = np.where(left.bitmap[r] > 0)[0]
-        if len(cols) > 0:
-            left_rightmost[left.y_top + r] = int(cols.max())
-
-    right_leftmost: dict[int, int] = {}
-    for r in range(right.box_h):
-        cols = np.where(right.bitmap[r] > 0)[0]
-        if len(cols) > 0:
-            right_leftmost[right.y_top + r] = int(cols.min())
-
+    left_rightmost = _row_extrema(left, rightmost=True)
+    right_leftmost = _row_extrema(right, rightmost=False)
     if not left_rightmost or not right_leftmost:
         return 0
 
@@ -170,6 +188,7 @@ def layout_line_positions(
     text: str,
     glyphs: dict[str, RegisteredGlyph],
     style: StyleSpec,
+    *,
     space_adv: int,
 ) -> tuple[list[tuple[RegisteredGlyph, int]], int]:
     """Lay out a text string with post-solve registration and 1-bpp silhouette kerning."""

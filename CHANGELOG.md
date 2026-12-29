@@ -2,6 +2,25 @@
 
 All notable changes to the `epd-font` repository ([Humidyne-Labs/epd-font](https://github.com/Humidyne-Labs/epd-font)) designed and developed by [Humiditron](https://github.com/humiditron) and the AI/LLM Collaborative Development Partner are documented in this file.
 
+## [Unreleased]
+
+### Added
+- Shared 1-bpp bitmap utilities module (`epd_v5/bitmap_ops.py`) and fail-fast typed JSON manifest loader (`epd_v5/pack_config.py`).
+- Typed domain exception classes with `@classmethod` factories across `align.py`, `bitmap_source.py`, `iosevka.py`, `pack.py`, and `pack_config.py`.
+- Regression tests covering config validation, fail-fast error paths, SDF skin-tag polishing, surgical CP-SAT counter repair, Stage C topology cuts, and `iosevka.py` subprocess timeout handling (`epd_v5/tests/test_pack_config_and_failfast.py`, `epd_v5/tests/test_sdf_and_topology.py`).
+- Repository documentation architecture: `ARCHITECTURE.md`, `CONTRIBUTING.md`, and `docs/decisions/0001-hybrid-sdf-cpsat-pipeline.md` (MADR 4.0.0).
+
+### Changed
+- Refactored `epd_v5/` for flat control flow, frozen/slotted parameter dataclasses (`TopologyTarget`, `AlignOptions`, `IconRasterSpec`, `SolveGrid`, `IosevkaStrikeSpec`), keyword-only configuration parameters, explicit `__all__`, `TYPE_CHECKING` imports, and Google-style docstrings.
+- Enabled strict Ruff lint/format rules (`line-length = 88`, McCabe `<= 10`, max 5 args / 3 positional args) and `mypy` `strict = true` in `pyproject.toml`, upgrading all NumPy annotations to typed `NDArray[...]` dtypes.
+- Renamed `LvglCmapSubtable` and `LvglCmapType` to `LVGLCmapSubtable` and `LVGLCmapType` in `epd_v5/export_lvgl.py`.
+- Switched `RenderMode` dispatch in `epd_v5/render.py` to an exhaustive `match` statement guarded by `typing.assert_never`.
+- Synchronized and deduplicated `README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, and `masters/README.md` against live v5.0.0 source files.
+
+### Fixed
+- Added a bounded `timeout_s` parameter (`600.0s` default) to `subprocess.run` in `epd_v5/iosevka.py` (`build_in_place`) and wrapped `subprocess.TimeoutExpired` into `IosevkaBuildError`.
+- Replaced runtime `assert` statements in production modules with explicit typed exceptions and escaped literal `×` characters as `\u00d7` in `epd_v5/config.py` and `epd_v5/render.py`.
+
 ## [4.0.0] - 2026-12-13
 
 ### Added

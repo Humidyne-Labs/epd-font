@@ -2,8 +2,35 @@
 
 from __future__ import annotations
 
+__all__ = [
+    "CANARY_GLYPHS",
+    "DEFAULT_ANISOTROPIC_KX_8X",
+    "DEFAULT_STYLES",
+    "DEFAULT_TELEMETRY_RANGES",
+    "DESCENDER_GLYPHS",
+    "FLOATING_CENTER_GLYPHS",
+    "MAX_BOLD_INK_RATIO",
+    "MAX_LAZY_CUTS",
+    "MIN_BOLD_INK_RATIO",
+    "OPEN_GLYPHS",
+    "SDF_SCALE_FACTOR",
+    "SINGLE_COUNTER_GLYPHS",
+    "SOLVER_TIMEOUT_S",
+    "SUPERSAMPLE",
+    "SYMMETRIC_CENTER_STEM_GLYPHS",
+    "THREE_STEM_GLYPHS",
+    "TOP_ALIGNED_GLYPHS",
+    "IosevkaPlanSpec",
+    "RenderMode",
+    "StyleSpec",
+    "ranges_for_chars",
+]
+
 import hashlib
 from dataclasses import dataclass
+from typing import Literal
+
+RenderMode = Literal["cpsat", "sdf", "hybrid", "hybrid_23", "raw8x", "raw8x_cpsat"]
 
 SDF_SCALE_FACTOR: int = 1000
 SUPERSAMPLE: int = 8
@@ -12,14 +39,31 @@ SOLVER_TIMEOUT_S: float = 1.0
 MIN_BOLD_INK_RATIO: float = 1.15
 MAX_BOLD_INK_RATIO: float = 1.45
 
+# Default 8x 1D horizontal dilation kernels matching config/epd_font_v5.json
+DEFAULT_ANISOTROPIC_KX_8X: dict[str, int] = {"Regular": 5, "Bold": 9, "Italic": 7}
+
 # Expanded 15-glyph Phase 0 / Sweep canary set covering every critical failure mode
 CANARY_GLYPHS: tuple[str, ...] = (
-    "e", "a", "s", "m", "w", "W", "8", "B", "R", "g", "k", "0", "i", "j", "E"
+    "e",
+    "a",
+    "s",
+    "m",
+    "w",
+    "W",
+    "8",
+    "B",
+    "R",
+    "g",
+    "k",
+    "0",
+    "i",
+    "j",
+    "E",
 )
 
 # Glyphs whose canonical vector geometry has zero enclosed counters
 OPEN_GLYPHS: frozenset[str] = frozenset(
-    "sSmMwWvVcCGrnNuUxXzZkKlLtTfFjJiIhHyY12357!?:;.,-+*/\\<>[]{}()|~^_'\"`°µ±×÷≤≥•→"
+    "sSmMwWvVcCGrnNuUxXzZkKlLtTfFjJiIhHyY12357!?:;.,-+*/\\<>[]{}()|~^_'\"`°µ±\u00d7÷≤≥•→"
 )
 
 # Glyphs whose canonical vector geometry has at most 1 enclosed counter
@@ -34,11 +78,11 @@ SYMMETRIC_CENTER_STEM_GLYPHS: frozenset[str] = frozenset("TYIWwMm")
 
 # Vertical registration classes (applied strictly AFTER Stage 2 solving)
 DESCENDER_GLYPHS: frozenset[str] = frozenset("Qgjpqyµ,;()[]{}|")
-FLOATING_CENTER_GLYPHS: frozenset[str] = frozenset("-+=±×÷≤≥∞•→~<>:")
+FLOATING_CENTER_GLYPHS: frozenset[str] = frozenset("-+=±\u00d7÷≤≥∞•→~<>:")
 TOP_ALIGNED_GLYPHS: frozenset[str] = frozenset("°'\"^*`")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class StyleSpec:
     """Physical stroke floors and regularization weights for one style."""
 
@@ -50,6 +94,7 @@ class StyleSpec:
     thin_penalties: tuple[int, ...] = (400, 280)
     target_gap_px: int = 1
     cov_threshold: float = 0.40
+    sdf_cutoff: float = 0.44
 
 
 DEFAULT_STYLES: tuple[StyleSpec, ...] = (
@@ -62,6 +107,7 @@ DEFAULT_STYLES: tuple[StyleSpec, ...] = (
         thin_penalties=(400, 280),
         target_gap_px=1,
         cov_threshold=0.39,
+        sdf_cutoff=0.44,
     ),
     StyleSpec(
         name="Bold",
@@ -72,6 +118,7 @@ DEFAULT_STYLES: tuple[StyleSpec, ...] = (
         thin_penalties=(400, 280),
         target_gap_px=2,
         cov_threshold=0.42,
+        sdf_cutoff=0.42,
     ),
     StyleSpec(
         name="Italic",
@@ -82,6 +129,7 @@ DEFAULT_STYLES: tuple[StyleSpec, ...] = (
         thin_penalties=(400, 280),
         target_gap_px=1,
         cov_threshold=0.39,
+        sdf_cutoff=0.44,
     ),
 )
 
@@ -110,33 +158,35 @@ def ranges_for_chars(chars: tuple[str, ...]) -> tuple[tuple[int, int], ...]:
     return tuple((cp, cp) for cp in cps)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class IosevkaPlanSpec:
-    """Parametric Iosevka build plan (SPEC-EPD-FONT-001 v1.3.1)."""
+    """Parametric Iosevka build plan synced with config/epd_font_v5.json (EPDSans23)."""
 
-    plan_name: str = "EPDSansV5"
-    family: str = "EPD Sans V5"
+    plan_name: str = "EPDSans23"
+    family: str = "EPD Sans 23"
     spacing: str = "quasi-proportional-extension-only"
-    width_shape: int = 664
-    regular_weight: int = 470
-    bold_weight: int = 820
+    width_shape: int = 650
+    regular_weight: int = 600
+    bold_weight: int = 900
     italic_angle: float = 8.5
     italic_shape: str = "oblique"
     cap: int = 820
     ascender: int = 820
-    x_height: int = 610
+    x_height: int = 620
     leading: int = 1140
     sb: int = 30
     arch_depth: int = 160
     small_arch_depth: int = 160
     var_zero: str = "slashed"
     var_eight: str = "two-circles"
-    var_a: str = "single-storey-tailed"
+    var_a: str = "double-storey-serifless"
     var_g: str = "single-storey-flat-hook-serifless"
     var_w: str = "rounded-vertical-sides-serifless"
     var_percent: str = "dots"
 
-    def to_toml(self, ranges: tuple[tuple[int, int], ...] = DEFAULT_TELEMETRY_RANGES) -> str:
+    def to_toml(
+        self, ranges: tuple[tuple[int, int], ...] = DEFAULT_TELEMETRY_RANGES
+    ) -> str:
         """Render canonical TOML block using subset.include.ranges exclusively."""
         range_lines = ",\n".join(f"    [{lo}, {hi}]" for lo, hi in ranges)
         p = self.plan_name
@@ -193,5 +243,8 @@ class IosevkaPlanSpec:
             f"ranges = [\n{range_lines},\n]\n"
         )
 
-    def param_hash(self, ranges: tuple[tuple[int, int], ...] = DEFAULT_TELEMETRY_RANGES) -> str:
+    def param_hash(
+        self, ranges: tuple[tuple[int, int], ...] = DEFAULT_TELEMETRY_RANGES
+    ) -> str:
+        """Return the SHA-256 hex digest of the rendered build plan TOML."""
         return hashlib.sha256(self.to_toml(ranges).encode("utf-8")).hexdigest()

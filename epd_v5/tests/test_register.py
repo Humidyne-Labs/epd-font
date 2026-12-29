@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 from epd_v5.config import DEFAULT_STYLES
 from epd_v5.register import (
@@ -12,8 +14,11 @@ from epd_v5.register import (
 )
 from epd_v5.solver import SolveResult
 
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
-def _make_solve(ch: str, bmp: np.ndarray) -> SolveResult:
+
+def _make_solve(ch: str, bmp: NDArray[np.uint8]) -> SolveResult:
     return SolveResult(
         ch=ch,
         style_name="Regular",
@@ -71,8 +76,12 @@ def test_silhouette_kerning_tightens_to_and_avoids_diagonal_chk() -> None:
         ],
         dtype=np.uint8,
     )
-    g_t = RegisteredGlyph("T", t_bmp, y_top=0, box_w=6, box_h=6, advance_px=7, admitted=True)
-    g_o = RegisteredGlyph("o", o_bmp, y_top=3, box_w=4, box_h=3, advance_px=5, admitted=True)
+    g_t = RegisteredGlyph(
+        "T", t_bmp, y_top=0, box_w=6, box_h=6, advance_px=7, admitted=True
+    )
+    g_o = RegisteredGlyph(
+        "o", o_bmp, y_top=3, box_w=4, box_h=3, advance_px=5, admitted=True
+    )
 
     # Stem ends at col 3 (2 px right overhang under T's top bar) -> tightens by -2 px
     assert compute_silhouette_kern(g_t, g_o, target_gap_px=1) == -2
@@ -96,6 +105,10 @@ def test_silhouette_kerning_tightens_to_and_avoids_diagonal_chk() -> None:
         ],
         dtype=np.uint8,
     )
-    g_a = RegisteredGlyph("A", a_bmp, y_top=0, box_w=6, box_h=4, advance_px=7, admitted=True)
-    g_v = RegisteredGlyph("V", v_bmp, y_top=0, box_w=6, box_h=4, advance_px=7, admitted=True)
+    g_a = RegisteredGlyph(
+        "A", a_bmp, y_top=0, box_w=6, box_h=4, advance_px=7, admitted=True
+    )
+    g_v = RegisteredGlyph(
+        "V", v_bmp, y_top=0, box_w=6, box_h=4, advance_px=7, admitted=True
+    )
     assert compute_silhouette_kern(g_a, g_v, target_gap_px=1) == 0

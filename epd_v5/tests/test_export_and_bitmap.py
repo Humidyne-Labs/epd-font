@@ -219,6 +219,9 @@ def test_emit_strike_metrics_csv_and_lv_conf_internal_header(tmp_path: Path) -> 
         dummy_strikes, pack_cfg, icons_cfg, dist_dir=tmp_path
     )
     h_text = primary_h.read_text(encoding="utf-8")
-    assert "#if defined(LV_CONF_INTERNAL_H)" in h_text
+    assert "#pragma once" not in h_text
+    assert "#if defined(LV_CONF_INTERNAL_H) && !defined(LV_FONT_H)" in h_text
+    assert "#ifndef H1OS_FONTS_LV_CONF_GUARD" in h_text
+    assert "#ifndef H1OS_FONTS_APP_GUARD" in h_text
     assert "#define LV_FONT_CUSTOM_DECLARE" in h_text
     assert "#define LV_FONT_DEFAULT (&h1os_font_epd_sans_normal_14)" in h_text

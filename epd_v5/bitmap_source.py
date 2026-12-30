@@ -12,6 +12,7 @@ __all__ = [
 ]
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -21,7 +22,6 @@ from epd_v5.bitmap_ops import remove_isolated_pixels, trim_bitmap
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
-    from pathlib import Path
 
     from numpy.typing import NDArray
 
@@ -354,11 +354,29 @@ def rasterize_icon_ttf(
     icon_glyphs: Sequence[IconGlyphSpec],
 ) -> CompiledStrike:
     """Rasterize Tier-1 UI icons directly from native .otf/.ttf via 8x Pillow/FreeType."""
-    hi_font = ImageFont.truetype(str(font_path), size=spec.size_px * spec.ss)
-    compiled = tuple(
-        _rasterize_single_icon(hi_font, entry, spec, font_path=font_path)
-        for entry in sorted(icon_glyphs, key=lambda e: e.codepoint)
-    )
+    hi_size = spec.size_px * spec.ss
+    font_cache: dict[Path, ImageFont.FreeTypeFont] = {
+        font_path: ImageFont.truetype(str(font_path), size=hi_size)
+    }
+
+    def _font_for(entry: IconGlyphSpec) -> tuple[ImageFont.FreeTypeFont, Path]:
+        if entry.font_path is None:
+            return font_cache[font_path], font_path
+        override = Path(entry.font_path)
+        if not override.is_absolute():
+            # Resolve relative to repo root inferred from default font_path if needed
+            cand = font_path.parent / override.name
+            override = override if override.is_file() else cand
+        if override not in font_cache:
+            font_cache[override] = ImageFont.truetype(str(override), size=hi_size)
+        return font_cache[override], override
+
+    compiled: list[CompiledGlyph] = []
+    for entry in sorted(icon_glyphs, key=lambda e: e.codepoint):
+        entry_font, entry_path = _font_for(entry)
+        compiled.append(
+            _rasterize_single_icon(entry_font, entry, spec, font_path=entry_path)
+        )
     return CompiledStrike(
         symbol_name=spec.symbol_name,
         family=spec.family,
@@ -368,6 +386,6 @@ def rasterize_icon_ttf(
         base_line=0,
         cap_height=spec.size_px,
         x_height=spec.size_px,
-        glyphs=compiled,
+        glyphs=tuple(compiled),
         is_icon=True,
     )

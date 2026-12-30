@@ -128,10 +128,11 @@ class HardwareConfig:
 
 @dataclass(frozen=True, slots=True)
 class IconGlyphSpec:
-    """Single icon codepoint and semantic identifier within an icon suite."""
+    """Single icon codepoint, semantic identifier, and optional donor font override."""
 
     codepoint: int
     name: str
+    font_path: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,6 +181,12 @@ def _req_str(obj: dict[str, Any], key: str, ctx: str) -> str:
     if not isinstance(val, str) or not val.strip():
         raise ConfigError.invalid_field(ctx, f"missing or empty string key {key!r}")
     return val
+
+
+def _opt_str(obj: dict[str, Any], key: str, ctx: str) -> str | None:
+    if key not in obj or obj[key] is None:
+        return None
+    return _req_str(obj, key, ctx)
 
 
 def _req_int(obj: dict[str, Any], key: str, ctx: str, *, min_value: int = 0) -> int:
@@ -347,7 +354,11 @@ def load_icons_config(path: Path) -> IconsManifestConfig:
                     g_ctx, f"invalid hex codepoint {cp_str!r}"
                 ) from exc
             glyphs.append(
-                IconGlyphSpec(codepoint=cp_int, name=_req_str(g_raw, "name", g_ctx))
+                IconGlyphSpec(
+                    codepoint=cp_int,
+                    name=_req_str(g_raw, "name", g_ctx),
+                    font_path=_opt_str(g_raw, "font_path", g_ctx),
+                )
             )
 
         suites.append(

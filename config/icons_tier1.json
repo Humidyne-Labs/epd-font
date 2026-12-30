@@ -57,6 +57,7 @@
         {"cp": "0xF242", "name": "BATTERY_HALF"},
         {"cp": "0xF243", "name": "BATTERY_QUARTER"},
         {"cp": "0xF244", "name": "BATTERY_EMPTY"},
+        {"cp": "0xF287", "name": "USB", "font_path": "masters/icons/fa7_brands.otf"},
         {"cp": "0xF2C9", "name": "TEMPERATURE_HALF"},
         {"cp": "0xF2DB", "name": "MICROCHIP"},
         {"cp": "0xF491", "name": "THERMOMETER"},

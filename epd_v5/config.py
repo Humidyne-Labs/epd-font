@@ -79,7 +79,7 @@ SYMMETRIC_CENTER_STEM_GLYPHS: frozenset[str] = frozenset("TYIWwMm")
 # Vertical registration classes (applied strictly AFTER Stage 2 solving)
 DESCENDER_GLYPHS: frozenset[str] = frozenset("Qgjpqyµ,;()[]{}|")
 FLOATING_CENTER_GLYPHS: frozenset[str] = frozenset("-+=±\u00d7÷≤≥∞•→~<>:")
-TOP_ALIGNED_GLYPHS: frozenset[str] = frozenset("°'\"^*`")
+TOP_ALIGNED_GLYPHS: frozenset[str] = frozenset("°²³'\"^*`")
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,7 +135,7 @@ DEFAULT_STYLES: tuple[StyleSpec, ...] = (
 
 DEFAULT_TELEMETRY_RANGES: tuple[tuple[int, int], ...] = (
     (32, 126),
-    (176, 177),
+    (176, 179),
     (181, 181),
     (215, 215),
     (247, 247),
@@ -165,7 +165,7 @@ class IosevkaPlanSpec:
     plan_name: str = "EPDSans23"
     family: str = "EPD Sans 23"
     spacing: str = "quasi-proportional-extension-only"
-    width_shape: int = 650
+    width_shape: int = 520
     regular_weight: int = 600
     bold_weight: int = 900
     italic_angle: float = 8.5

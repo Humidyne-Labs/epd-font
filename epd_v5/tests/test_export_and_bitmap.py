@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 from epd_v5.bitmap_source import (
     CompiledGlyph,
     CompiledStrike,
@@ -12,7 +13,14 @@ from epd_v5.bitmap_source import (
     rasterize_icon_ttf,
     rasterize_terminus_bdf,
 )
-from epd_v5.export_lvgl import build_lvgl_cmaps, emit_lvgl_strike, pack_1bpp_msb
+from epd_v5.export_lvgl import (
+    LVGLClipError,
+    build_lvgl_cmaps,
+    emit_lvgl_strike,
+    emit_pack_headers_and_cmake,
+    emit_strike_metrics_csv,
+    pack_1bpp_msb,
+)
 from epd_v5.pack import bundle_pack_licenses
 from epd_v5.pack_config import load_icons_config, load_pack_config
 
@@ -120,3 +128,97 @@ def test_bundle_pack_licenses_copies_all_required(tmp_path: Path) -> None:
     for rec in records:
         assert (tmp_path / rec["dist_file"]).is_file()
         assert len(rec["sha256"]) == 64
+
+
+def test_emit_lvgl_strike_rejects_vertical_clipping(tmp_path: Path) -> None:
+    tall = CompiledGlyph(
+        codepoint=ord("/"),
+        name="slash",
+        advance_px=7,
+        box_w=4,
+        box_h=12,
+        ofs_x=0,
+        ofs_y=0,
+        bitmap=np.ones((12, 4), dtype=np.uint8),
+    )
+    clipped_top = CompiledStrike(
+        symbol_name="h1os_font_clipped_14",
+        family="test",
+        style="normal",
+        size_px=14,
+        line_height=14,
+        base_line=3,  # ascent = 11 < 12 -> must raise LVGLClipError
+        cap_height=11,
+        x_height=8,
+        glyphs=(tall,),
+    )
+    with pytest.raises(LVGLClipError, match="top 12 > ascent 11"):
+        emit_lvgl_strike(clipped_top, tmp_path / "src", tmp_path / "include")
+
+
+def test_emit_strike_metrics_csv_and_lv_conf_internal_header(tmp_path: Path) -> None:
+    g_a = CompiledGlyph(
+        codepoint=ord("A"),
+        name="A",
+        advance_px=8,
+        box_w=7,
+        box_h=11,
+        ofs_x=0,
+        ofs_y=0,
+        bitmap=np.ones((11, 7), dtype=np.uint8),
+    )
+    g_v = CompiledGlyph(
+        codepoint=ord("V"),
+        name="V",
+        advance_px=8,
+        box_w=7,
+        box_h=11,
+        ofs_x=0,
+        ofs_y=0,
+        bitmap=np.ones((11, 7), dtype=np.uint8),
+    )
+    strike = CompiledStrike(
+        symbol_name="h1os_font_epd_sans_normal_14",
+        family="epd_sans",
+        style="normal",
+        size_px=14,
+        line_height=15,
+        base_line=4,
+        cap_height=11,
+        x_height=8,
+        glyphs=(g_a, g_v),
+        kern_pairs=((ord("A"), ord("V"), -1),),
+    )
+    w_csv, k_csv = emit_strike_metrics_csv(strike, tmp_path / "metrics")
+    assert (
+        "unicode_dec,char,adv_w_raw,width_px,box_w,box_h,ofs_x,ofs_y"
+        in w_csv.read_text(encoding="utf-8")
+    )
+    assert "65,A,128,8.00,7,11,0,0" in w_csv.read_text(encoding="utf-8")
+    assert "65,86,A,V,-16,-1.00" in k_csv.read_text(encoding="utf-8")
+
+    pack_cfg = load_pack_config(Path("config/epd_font_v5.json"))
+    icons_cfg = load_icons_config(Path("config/icons_tier1.json"))
+    # Build minimal strike list covering semantic roles so header emitter validates
+    role_syms = sorted(set(pack_cfg.semantic_roles.values()))
+    dummy_strikes = [
+        CompiledStrike(
+            symbol_name=sym,
+            family="epd_sans",
+            style="normal",
+            size_px=14,
+            line_height=15,
+            base_line=4,
+            cap_height=11,
+            x_height=8,
+            glyphs=(g_a,),
+        )
+        for sym in role_syms
+    ]
+    primary_h, _, _ = emit_pack_headers_and_cmake(
+        dummy_strikes, pack_cfg, icons_cfg, dist_dir=tmp_path
+    )
+    h_text = primary_h.read_text(encoding="utf-8")
+    assert "#if defined(LV_CONF_INTERNAL_H)" in h_text
+    assert "#define LV_FONT_CUSTOM_DECLARE" in h_text
+    assert "#define LV_FONT_DEFAULT (&h1os_font_epd_sans_normal_14)" in h_text

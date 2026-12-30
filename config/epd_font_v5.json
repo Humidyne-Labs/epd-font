@@ -18,7 +18,7 @@
     "spdx_license": "OFL-1.1",
     "license_file": "masters/licenses/OFL-Iosevka.txt",
     "spacing": "quasi-proportional-extension-only",
-    "width_shape": 650,
+    "width_shape": 520,
     "regular_weight": 600,
     "bold_weight": 900,
     "italic_angle": 8.5,
@@ -36,8 +36,8 @@
   },
   "anisotropic_kx_8x": {
     "Regular": 5,
-    "Bold": 9,
-    "Italic": 7
+    "Bold": 6,
+    "Italic": 6
   },
   "strikes": [
     {

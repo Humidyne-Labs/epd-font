@@ -4,14 +4,17 @@ from __future__ import annotations
 
 __all__ = [
     "EXPORT_VERSION",
+    "LVGLClipError",
     "LVGLCmapSubtable",
     "LVGLCmapType",
     "build_lvgl_cmaps",
     "emit_lvgl_strike",
     "emit_pack_headers_and_cmake",
+    "emit_strike_metrics_csv",
     "pack_1bpp_msb",
 ]
 
+import csv
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
@@ -26,10 +29,19 @@ if TYPE_CHECKING:
 
     from epd_v5.bitmap_source import CompiledGlyph, CompiledStrike
 
-EXPORT_VERSION = "5.0.0"
+EXPORT_VERSION = "5.1.0"
 UINT16_MAX = 0xFFFF
 MIN_FORMAT0_RUN_LEN = 8
 UINT8_MAX_GID = 255
+
+
+class LVGLClipError(ValueError):
+    """Raised when a glyph bounding box exceeds the strike's LVGL [0, line_height] clip box."""
+
+    def __init__(self, symbol_name: str, detail: str) -> None:
+        """Initialize with strike symbol name and clipping violation detail."""
+        super().__init__(f"LVGL vertical clipping in {symbol_name}: {detail}")
+
 
 LVGLCmapType = Literal[
     "LV_FONT_FMT_TXT_CMAP_FORMAT0_TINY", "LV_FONT_FMT_TXT_CMAP_SPARSE_TINY"
@@ -244,10 +256,31 @@ def _format_kerning_section(
     return lines, kern_bytes, True
 
 
+def _validate_zero_clipping(strike: CompiledStrike) -> None:
+    """Enforce LVGL zero-clipping bounds: -base_line <= ofs_y and ofs_y + box_h <= ascent."""
+    ascent = strike.line_height - strike.base_line
+    for g in strike.glyphs:
+        if g.box_h <= 0:
+            continue
+        top = g.ofs_y + g.box_h
+        if top > ascent:
+            raise LVGLClipError(
+                strike.symbol_name,
+                f"U+{g.codepoint:04X} top {top} > ascent {ascent} "
+                f"(line_height={strike.line_height}, base_line={strike.base_line})",
+            )
+        if g.ofs_y < -strike.base_line:
+            raise LVGLClipError(
+                strike.symbol_name,
+                f"U+{g.codepoint:04X} ofs_y {g.ofs_y} < -base_line {-strike.base_line}",
+            )
+
+
 def emit_lvgl_strike(
     strike: CompiledStrike, src_dir: Path, inc_dir: Path
 ) -> tuple[Path, Path, int]:
     """Emit LVGL >= 9.6.0 1-bpp .c/.h files for one CompiledStrike; return (c_path, h_path, rodata_bytes)."""
+    _validate_zero_clipping(strike)
     src_dir.mkdir(parents=True, exist_ok=True)
     inc_dir.mkdir(parents=True, exist_ok=True)
 
@@ -339,6 +372,72 @@ def emit_lvgl_strike(
     return c_path, h_path, rodata_bytes
 
 
+def emit_strike_metrics_csv(
+    strike: CompiledStrike, metrics_dir: Path
+) -> tuple[Path, Path]:
+    """Emit per-strike char_widths_<sym>.csv and kern_pairs_<sym>.csv for offline/MCP audits."""
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    sym = strike.symbol_name
+    widths_path = metrics_dir / f"char_widths_{sym}.csv"
+    kerns_path = metrics_dir / f"kern_pairs_{sym}.csv"
+
+    with widths_path.open("w", encoding="utf-8", newline="") as wf:
+        writer = csv.writer(wf)
+        writer.writerow(
+            [
+                "unicode_dec",
+                "char",
+                "adv_w_raw",
+                "width_px",
+                "box_w",
+                "box_h",
+                "ofs_x",
+                "ofs_y",
+            ]
+        )
+        for g in sorted(strike.glyphs, key=lambda item: item.codepoint):
+            adv_raw = g.advance_px * 16
+            writer.writerow(
+                [
+                    g.codepoint,
+                    chr(g.codepoint),
+                    adv_raw,
+                    f"{adv_raw / 16.0:.2f}",
+                    g.box_w,
+                    g.box_h,
+                    g.ofs_x,
+                    g.ofs_y,
+                ]
+            )
+
+    with kerns_path.open("w", encoding="utf-8", newline="") as kf:
+        writer = csv.writer(kf)
+        writer.writerow(
+            [
+                "left_code",
+                "right_code",
+                "left_char",
+                "right_char",
+                "kern_raw_16th",
+                "kern_px",
+            ]
+        )
+        for l_cp, r_cp, k_px in sorted(strike.kern_pairs):
+            if k_px == 0:
+                continue
+            writer.writerow(
+                [
+                    l_cp,
+                    r_cp,
+                    chr(l_cp),
+                    chr(r_cp),
+                    k_px * 16,
+                    f"{float(k_px):.2f}",
+                ]
+            )
+    return widths_path, kerns_path
+
+
 def _utf8_c_escape(cp: int) -> str:
     return "".join(f"\\x{b:02x}" for b in chr(cp).encode("utf-8"))
 
@@ -350,7 +449,7 @@ def emit_pack_headers_and_cmake(
     *,
     dist_dir: Path,
 ) -> tuple[Path, Path, Path]:
-    """Emit umbrella h1os_fonts.h, humid1_fonts.h shim, and ESP-IDF CMakeLists.txt."""
+    """Emit LV_CONF_INTERNAL_H-safe h1os_fonts.h, humid1_fonts.h shim, and ESP-IDF CMakeLists.txt."""
     inc_dir = dist_dir / "include"
     inc_dir.mkdir(parents=True, exist_ok=True)
 
@@ -358,19 +457,6 @@ def emit_pack_headers_and_cmake(
     compat_h = inc_dir / pack_cfg.output.compat_header
     cmake_path = dist_dir / "CMakeLists.txt"
 
-    h_lines = [
-        *_lvgl_header_preamble(
-            [
-                f"/* Auto-generated by epd-font v{EXPORT_VERSION} — H1OS v5.0.0 1-BPP EPD Font Pack */",
-                f"/* SPDX-License-Identifier: {pack_cfg.spdx_license} */",
-                "/* Third-party license texts bundled in ./licenses/ and ./NOTICE.txt */",
-            ]
-        ),
-        "/* ── Font Declarations ─────────────────────────────────────────────────── */",
-        *(f"LV_FONT_DECLARE({st.symbol_name});" for st in strikes),
-        "",
-        "/* ── Semantic H1OS UI Roles ────────────────────────────────────────────── */",
-    ]
     sym_set = {st.symbol_name for st in strikes}
     for role, target in pack_cfg.semantic_roles.items():
         if target not in sym_set:
@@ -378,20 +464,75 @@ def emit_pack_headers_and_cmake(
                 "semantic_roles",
                 f"role {role!r} targets unknown font symbol {target!r}",
             )
-        h_lines.append(f"#define {role} (&{target})")
 
-    h_lines.extend(
-        [
-            "",
-            "/* ── Tier-1 UI Icon UTF-8 String Literals ──────────────────────────────── */",
-        ]
+    default_sym = pack_cfg.semantic_roles.get(
+        "H1OS_FONT_UI_BODY",
+        strikes[0].symbol_name if strikes else "h1os_font_epd_sans_normal_14",
     )
+    custom_decl_items = " \\\n    ".join(
+        f"LV_FONT_DECLARE({st.symbol_name})" for st in strikes
+    )
+
+    h_lines = [
+        f"/* Auto-generated by epd-font v{EXPORT_VERSION} — H1OS v5.1.0 1-BPP EPD Font Pack */",
+        f"/* SPDX-License-Identifier: {pack_cfg.spdx_license} */",
+        "/* Third-party license texts bundled in ./licenses/ and ./NOTICE.txt */",
+        "#pragma once",
+        "",
+        "/* Safe for direct use as CONFIG_LV_FONT_CUSTOM_INCLUDE (included by lv_conf_internal.h). */",
+        "#if defined(LV_CONF_INTERNAL_H)",
+        "",
+        "#ifndef LV_FONT_CUSTOM_DECLARE",
+        f"#define LV_FONT_CUSTOM_DECLARE \\\n    {custom_decl_items}",
+        "#endif",
+        "",
+        "#ifndef LV_FONT_DEFAULT",
+        f"#define LV_FONT_DEFAULT (&{default_sym})",
+        "#endif",
+        "",
+        "#else /* !defined(LV_CONF_INTERNAL_H) */",
+        "",
+        "#ifdef __has_include",
+        '    #if __has_include("lvgl.h")',
+        '        #include "lvgl.h"',
+        "    #else",
+        '        #include "lvgl/lvgl.h"',
+        "    #endif",
+        "#else",
+        '    #include "lvgl/lvgl.h"',
+        "#endif",
+        "",
+        "#ifdef __cplusplus",
+        'extern "C" {',
+        "#endif",
+        "",
+        "/* ── Font Declarations ─────────────────────────────────────────────────── */",
+        *(f"LV_FONT_DECLARE({st.symbol_name});" for st in strikes),
+        "",
+        "/* ── Semantic H1OS UI Roles ────────────────────────────────────────────── */",
+        *(
+            f"#define {role} (&{target})"
+            for role, target in pack_cfg.semantic_roles.items()
+        ),
+        "",
+        "/* ── Tier-1 UI Icon UTF-8 String Literals ──────────────────────────────── */",
+    ]
     for suite in icons_cfg.suites:
         h_lines.extend(
             f'#define {suite.prefix}{glyph.name} "{_utf8_c_escape(glyph.codepoint)}" /* U+{glyph.codepoint:04X} */'
             for glyph in suite.glyphs
         )
-    h_lines.extend(["", "#ifdef __cplusplus", "}", "#endif", ""])
+    h_lines.extend(
+        [
+            "",
+            "#ifdef __cplusplus",
+            "}",
+            "#endif",
+            "",
+            "#endif /* defined(LV_CONF_INTERNAL_H) */",
+            "",
+        ]
+    )
     primary_h.write_text("\n".join(h_lines), encoding="utf-8")
 
     compat_h.write_text(

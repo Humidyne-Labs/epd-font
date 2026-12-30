@@ -33,7 +33,11 @@ from epd_v5.bitmap_source import (
     rasterize_terminus_bdf,
 )
 from epd_v5.config import DEFAULT_STYLES, DEFAULT_TELEMETRY_RANGES, StyleSpec
-from epd_v5.export_lvgl import emit_lvgl_strike, emit_pack_headers_and_cmake
+from epd_v5.export_lvgl import (
+    emit_lvgl_strike,
+    emit_pack_headers_and_cmake,
+    emit_strike_metrics_csv,
+)
 from epd_v5.iosevka import StyleBundle, load_existing_bundle
 from epd_v5.pack_config import (
     IconsManifestConfig,
@@ -277,13 +281,24 @@ def compile_iosevka_strike(
             )
         )
 
+    # Compute exact zero-clipping LVGL line_height and base_line from rasterized glyph bounds
+    ink_glyphs = [g for g in compiled_glyphs if g.box_h > 0]
+    exact_base_line = max(
+        max(0, metrics.y_desc_bot - metrics.y_baseline),
+        max((-g.ofs_y for g in ink_glyphs), default=0),
+    )
+    exact_ascent = max(
+        metrics.y_baseline - metrics.y_cap_top + 1,
+        max((g.ofs_y + g.box_h for g in ink_glyphs), default=1),
+    )
+
     strike = CompiledStrike(
         symbol_name=strike_spec.symbol_name,
         family=strike_spec.family,
         style=strike_spec.style_key,
         size_px=strike_spec.size_px,
-        line_height=metrics.line_height,
-        base_line=max(0, metrics.y_desc_bot - metrics.y_baseline),
+        line_height=exact_ascent + exact_base_line,
+        base_line=exact_base_line,
         cap_height=max(1, metrics.y_baseline - metrics.y_cap_top + 1),
         x_height=max(1, metrics.y_baseline - metrics.y_x_top + 1),
         glyphs=tuple(compiled_glyphs),
@@ -448,8 +463,10 @@ def _emit_all_strikes(
     strikes: list[CompiledStrike] = []
     manifest_entries: list[dict[str, Any]] = []
     total_rodata = 0
+    metrics_dir = src_dir.parent / "metrics"
     for strike, adm, tot in wired_items:
         _, _, rodata_bytes = emit_lvgl_strike(strike, src_dir, inc_dir)
+        emit_strike_metrics_csv(strike, metrics_dir)
         total_rodata += rodata_bytes
         strikes.append(strike)
         entry = {

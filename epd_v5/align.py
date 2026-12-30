@@ -14,6 +14,7 @@ __all__ = [
 
 import hashlib
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import TYPE_CHECKING
 
 import cv2
@@ -90,6 +91,63 @@ def required_min_ink_width(ch: str, style: StyleSpec) -> int | None:
     return None
 
 
+CAP_HEIGHT_GLYPHS: frozenset[str] = frozenset(
+    "ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789bdfhkl"
+)
+X_HEIGHT_GLYPHS: frozenset[str] = frozenset("acemnorsuvwxz")
+THREE_STEM_MAX_DILATE_8X: int = 5
+
+
+@lru_cache(maxsize=64)
+def _font_reference_heights_px(
+    ttf_path: Path, size_px: int, ss: int
+) -> tuple[int, int]:
+    """Return locked integer (cap_h_px, x_h_px) measured from 'H' and 'x' at 8x."""
+    hi_font = ImageFont.truetype(str(ttf_path), size=size_px * ss)
+    dim = max(size_px * 3, 48) * ss
+    org = size_px * ss
+
+    def _measure(ch: str) -> int:
+        img = Image.new("L", (dim, dim), 255)
+        ImageDraw.Draw(img).text((org, org), ch, font=hi_font, fill=0)
+        ys = np.where(np.asarray(img, dtype=np.uint8) < GRAYSCALE_MIDPOINT)[0]
+        if len(ys) == 0:
+            return max(1, size_px)
+        return max(1, round(float(int(ys.max()) - int(ys.min()) + 1) / float(ss)))
+
+    return _measure("H"), _measure("x")
+
+
+def _locked_height_px(ttf_path: Path, ch: str, size_px: int, *, ss: int) -> int | None:
+    """Lock standard caps/digits/ascenders to H-height and x-height lowercase to x-height."""
+    if ch in CAP_HEIGHT_GLYPHS:
+        return _font_reference_heights_px(ttf_path, size_px, ss)[0]
+    if ch in X_HEIGHT_GLYPHS:
+        return _font_reference_heights_px(ttf_path, size_px, ss)[1]
+    return None
+
+
+def _resample_ink_8x(
+    hi_ink_slice: NDArray[np.bool_],
+    target_w_px: int,
+    target_h_px: int,
+    *,
+    ss: int,
+    pad_px: int,
+) -> NDArray[np.bool_]:
+    pil_ink = Image.fromarray((hi_ink_slice.astype(np.uint8) * 255), mode="L")
+    fitted = pil_ink.resize(
+        (target_w_px * ss, target_h_px * ss), resample=Image.Resampling.BICUBIC
+    )
+    fitted_bool = np.asarray(fitted, dtype=np.uint8) >= GRAYSCALE_MIDPOINT
+    return np.pad(
+        fitted_bool,
+        ((pad_px * ss, pad_px * ss), (pad_px * ss, pad_px * ss)),
+        mode="constant",
+        constant_values=False,
+    )
+
+
 def affine_grid_fit_8x(
     hi_ink_slice: NDArray[np.bool_],
     *,
@@ -111,17 +169,8 @@ def affine_grid_fit_8x(
         target_w_px = max(target_w_px, min_w_px)
     if target_w_parity is not None and (target_w_px % 2) != target_w_parity:
         target_w_px += 1
-
-    pil_ink = Image.fromarray((hi_ink_slice.astype(np.uint8) * 255), mode="L")
-    fitted = pil_ink.resize(
-        (target_w_px * ss, target_h_px * ss), resample=Image.Resampling.BICUBIC
-    )
-    fitted_bool = np.asarray(fitted, dtype=np.uint8) >= GRAYSCALE_MIDPOINT
-    return np.pad(
-        fitted_bool,
-        ((pad_px * ss, pad_px * ss), (pad_px * ss, pad_px * ss)),
-        mode="constant",
-        constant_values=False,
+    return _resample_ink_8x(
+        hi_ink_slice, target_w_px, target_h_px, ss=ss, pad_px=pad_px
     )
 
 
@@ -170,9 +219,8 @@ def _render_donor_8x(
     size_px: int,
     *,
     ss: int,
-    horiz_dilate_8x: int,
 ) -> tuple[NDArray[np.bool_], ImageFont.FreeTypeFont, int, int, int, int]:
-    """Render an 8x donor glyph canvas with optional 1D horizontal dilation."""
+    """Render an 8x donor glyph canvas."""
     hi_font = ImageFont.truetype(str(ttf_path), size=size_px * ss)
     lo_font = ImageFont.truetype(str(ttf_path), size=size_px)
     canvas_w = max(size_px * 3, 48)
@@ -184,12 +232,24 @@ def _render_donor_8x(
         (origin_x * ss, origin_y * ss), ch, font=hi_font, fill=0
     )
     hi_arr = np.asarray(hi_img, dtype=np.uint8) < GRAYSCALE_MIDPOINT
-
-    if horiz_dilate_8x > 0:
-        # Pure 1D horizontal dilation at 8x: thickens vertical stems only (0 vertical growth)
-        kernel = np.ones((1, horiz_dilate_8x), dtype=np.uint8)
-        hi_arr = cv2.dilate(hi_arr.astype(np.uint8), kernel, iterations=1) > 0
     return hi_arr, lo_font, canvas_w, canvas_h, origin_x, origin_y
+
+
+def _apply_horiz_dilate_8x(
+    hi_mask: NDArray[np.bool_], ch: str, horiz_dilate_8x: int
+) -> NDArray[np.bool_]:
+    """Apply 1D horizontal dilation after grid-fit (capped on 3-stem glyphs to keep M/W valleys open)."""
+    kx = (
+        min(horiz_dilate_8x, THREE_STEM_MAX_DILATE_8X)
+        if ch in THREE_STEM_GLYPHS
+        else horiz_dilate_8x
+    )
+    if kx <= 0:
+        return hi_mask
+    kernel = np.ones((1, kx), dtype=np.uint8)
+    return np.asarray(
+        cv2.dilate(hi_mask.astype(np.uint8), kernel, iterations=1) > 0, dtype=np.bool_
+    )
 
 
 def _extract_donor_topology(
@@ -239,6 +299,48 @@ def _compute_sdf_weights(
     return np.asarray(np.rint(w_combined), dtype=np.int32)
 
 
+def _fit_and_dilate_8x(
+    hi_arr: NDArray[np.bool_],
+    ch: str,
+    *,
+    locked_h: int | None,
+    style: StyleSpec,
+    opts: AlignOptions,
+) -> NDArray[np.bool_]:
+    """Grid-fit 8x ink slice to locked height/parity and apply anisotropic horizontal dilation."""
+    ss = SUPERSAMPLE
+    pre_dilate = ch not in THREE_STEM_GLYPHS
+    hi_work = (
+        _apply_horiz_dilate_8x(hi_arr, ch, opts.horiz_dilate_8x)
+        if pre_dilate
+        else hi_arr
+    )
+    ys_w, xs_w = np.where(hi_work)
+    ink_slice = hi_work[
+        int(ys_w.min()) : int(ys_w.max()) + 1,
+        int(xs_w.min()) : int(xs_w.max()) + 1,
+    ]
+    target_w = max(1, round(ink_slice.shape[1] / float(ss)))
+    min_w = required_min_ink_width(ch, style)
+    if min_w is not None:
+        target_w = max(target_w, min_w)
+    target_h = (
+        locked_h
+        if locked_h is not None
+        else max(1, round(ink_slice.shape[0] / float(ss)))
+    )
+    if ch in SYMMETRIC_CENTER_STEM_GLYPHS:
+        parity = 0 if target_h <= SMALL_PARITY_MAX_SIZE_PX else (style.w_stem_min % 2)
+        if (target_w % 2) != parity:
+            target_w += 1
+    hi_aligned = _resample_ink_8x(
+        ink_slice, target_w, target_h, ss=ss, pad_px=opts.pad_px
+    )
+    if not pre_dilate:
+        hi_aligned = _apply_horiz_dilate_8x(hi_aligned, ch, opts.horiz_dilate_8x)
+    return hi_aligned
+
+
 def align_donor_glyph(
     ttf_path: Path,
     ch: str,
@@ -251,7 +353,7 @@ def align_donor_glyph(
     opts = options or AlignOptions()
     ss = SUPERSAMPLE
     hi_arr, lo_font, canvas_w, canvas_h, origin_x, origin_y = _render_donor_8x(
-        ttf_path, ch, size_px, ss=ss, horiz_dilate_8x=opts.horiz_dilate_8x
+        ttf_path, ch, size_px, ss=ss
     )
     ascent_px, _ = lo_font.getmetrics()
     ys, xs = np.where(hi_arr)
@@ -264,24 +366,17 @@ def align_donor_glyph(
     c1 = min(canvas_w, int(xs.max() // ss) + 1 + opts.pad_px)
 
     if opts.grid_fit:
-        ink_slice = hi_arr[
-            int(ys.min()) : int(ys.max()) + 1, int(xs.min()) : int(xs.max()) + 1
-        ]
-        # At <= 14 px, center stems target 2 px (even width) across all styles
-        parity: int | None = (
-            (0 if size_px <= SMALL_PARITY_MAX_SIZE_PX else (style.w_stem_min % 2))
-            if ch in SYMMETRIC_CENTER_STEM_GLYPHS
-            else None
-        )
-        hi_aligned = affine_grid_fit_8x(
-            ink_slice,
-            ss=ss,
-            min_w_px=required_min_ink_width(ch, style),
-            target_w_parity=parity,
-            pad_px=opts.pad_px,
+        hi_aligned = _fit_and_dilate_8x(
+            hi_arr,
+            ch,
+            locked_h=_locked_height_px(ttf_path, ch, size_px, ss=ss),
+            style=style,
+            opts=opts,
         )
     else:
-        hi_aligned = hi_arr[r0 * ss : r1 * ss, c0 * ss : c1 * ss]
+        hi_aligned = _apply_horiz_dilate_8x(
+            hi_arr[r0 * ss : r1 * ss, c0 * ss : c1 * ss], ch, opts.horiz_dilate_8x
+        )
 
     out_h, out_w = hi_aligned.shape[0] // ss, hi_aligned.shape[1] // ss
     cov_lo = (

@@ -40,7 +40,7 @@ MIN_BOLD_INK_RATIO: float = 1.15
 MAX_BOLD_INK_RATIO: float = 1.45
 
 # Default 8x 1D horizontal dilation kernels matching config/epd_font_v5.json
-DEFAULT_ANISOTROPIC_KX_8X: dict[str, int] = {"Regular": 5, "Bold": 9, "Italic": 7}
+DEFAULT_ANISOTROPIC_KX_8X: dict[str, int] = {"Regular": 5, "Bold": 6, "Italic": 6}
 
 # Expanded 15-glyph Phase 0 / Sweep canary set covering every critical failure mode
 CANARY_GLYPHS: tuple[str, ...] = (
@@ -116,7 +116,7 @@ DEFAULT_STYLES: tuple[StyleSpec, ...] = (
         h_bar_min=2,
         tv_penalty=140,
         thin_penalties=(400, 280),
-        target_gap_px=2,
+        target_gap_px=1,
         cov_threshold=0.42,
         sdf_cutoff=0.42,
     ),
